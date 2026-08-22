@@ -93,6 +93,10 @@ export type AlleyHit = {
   roadClass: RoadClass;
   meters: number;
   points: number;
+  /** 가장 긴 조각의 중간 지점 — 우회 대상으로 쓴다 */
+  at: Coord;
+  /** 그 조각의 진행 방향 (수직 오프셋 계산용) */
+  dir: [Coord, Coord];
 };
 
 export type ScoreResult = {

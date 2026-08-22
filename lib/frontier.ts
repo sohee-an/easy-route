@@ -33,10 +33,10 @@ export type Frontier = {
 
 function optionPlans(tags: AvoidTag[]): Array<{ label: string; options: RouteOptions }> {
   const user = toRouteOptions(tags);
+  // alternatives 응답의 첫 경로가 곧 RECOMMEND 결과다(실측 3/3). 따로 부르면 중복이다.
   const plans: Array<{ label: string; options: RouteOptions }> = [
-    { label: '기본', options: {} },
+    { label: '기본', options: { alternatives: true } },
     { label: '최단', options: { priority: 'DISTANCE' } },
-    { label: '대안', options: { alternatives: true } },
   ];
   if (user.avoid?.length) {
     const ko = (av: Avoid[]) =>
@@ -46,13 +46,14 @@ function optionPlans(tags: AvoidTag[]): Array<{ label: string; options: RouteOpt
     if (user.avoid.length > 1) {
       for (const a of user.avoid) plans.push({ label: `${ko([a])} 회피`, options: { avoid: [a] } });
     }
+    plans.push({
+      label: '최대한 회피',
+      options: { avoid: ['motorway', 'uturn', 'toll', 'schoolzone'] },
+    });
   } else {
+    // 아무것도 안 골랐으면 목적은 예습이다. 폭을 넓히는 후보는 고속 회피 하나로 족하다.
     plans.push({ label: '고속 회피', options: { avoid: ['motorway'] } });
   }
-  plans.push({
-    label: '최대한 회피',
-    options: { avoid: ['motorway', 'uturn', 'toll', 'schoolzone'] },
-  });
   return plans;
 }
 
@@ -163,7 +164,9 @@ export async function buildFrontier(
   tags: AvoidTag[] = [],
   opts: { detours?: boolean; maxChoices?: number } = {},
 ): Promise<Frontier> {
-  const { detours = true, maxChoices = 5 } = opts;
+  // 경유지 우회는 호출 12회에 수 초가 든다. 조건을 안 골랐으면 목적이 예습이라
+  // 우회 후보가 필요 없다 — 고르는 순간 돌린다.
+  const { detours = tags.length > 0, maxChoices = 5 } = opts;
   const scoreOptions = { emphasize: tags };
 
   const settled = await Promise.all(
@@ -195,10 +198,8 @@ export async function buildFrontier(
     pool.push(...found.flat());
   }
 
-  // 회피 옵션을 하나도 안 건 후보 — "안 골랐으면 받았을 길"의 기준점
-  const basePlain = pool.find(
-    (c) => !c.options.avoid?.length && !c.options.priority && !c.options.alternatives,
-  );
+  // "안 골랐으면 받았을 길" — alternatives 응답의 첫 경로
+  const basePlain = pool.find((c) => c.label === '기본' || c.label === '기본 #1');
   const unique = dedupe(pool);
   const { keep, dropped } = paretoFilter(unique);
   keep.sort((a, b) => a.duration - b.duration);

@@ -37,7 +37,7 @@ export type ChoiceView = {
 function displayName(label: string): string {
   const base = label.replace(/\s*\(조건 충족\)$/, '').replace(/\s*#\d+$/, '');
   if (base.startsWith('우회')) return '우회한 길';
-  if (base === '기본') return '기본 경로';
+  if (base === '기본') return label.endsWith('#1') || base === label ? '기본 경로' : '대안 경로';
   if (base === '최단') return '최단거리';
   if (base === '대안') return '대안 경로';
   if (base === '최대한 회피') return '최대한 피한 길';

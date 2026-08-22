@@ -1,5 +1,6 @@
 import type {
   AlleyHit,
+  Coord,
   Road,
   RoadClass,
   ScoreHit,
@@ -169,6 +170,19 @@ const LANE_SCALE: Record<RoadClass, number> = {
   번길: 0.7,
 };
 
+/**
+ * 골목 조각의 중간 지점과 진행 방향. 우회 경유지를 어디에 뿌릴지 정하는 데 쓴다.
+ * vertexes 는 [x1,y1,x2,y2,…] 로 평평하게 온다.
+ */
+function anchorOf(road: Road): { at: Coord; dir: [Coord, Coord] } {
+  const v = road.vertexes ?? [];
+  const pts: Coord[] = [];
+  for (let i = 0; i + 1 < v.length; i += 2) pts.push({ x: v[i], y: v[i + 1] });
+  if (pts.length === 0) return { at: { x: 0, y: 0 }, dir: [{ x: 0, y: 0 }, { x: 0, y: 0 }] };
+  const mid = pts[Math.floor(pts.length / 2)];
+  return { at: mid, dir: [pts[0], pts[pts.length - 1]] };
+}
+
 /** 골목 주행 가산 (점/m). 500m 번길 = 4점 ≈ 좌회전 1.3회로 맞췄다. */
 const ALLEY_RATE: Partial<Record<RoadClass, number>> = { 번길: 0.008, 길: 0.005 };
 
@@ -248,19 +262,22 @@ export function scoreRoute(sections: Section[], opts: ScoreOptions = {}): ScoreR
     base += guides.length;
 
     if (alleyPenalty) {
-      const merged = new Map<string, { cls: RoadClass; m: number }>();
+      const merged = new Map<string, { cls: RoadClass; m: number; longest: Road }>();
       for (const r of throughRoads(roads)) {
         const cls = roadClassOf(r.name);
         if (!(cls in ALLEY_RATE)) continue;
-        const cur = merged.get(r.name) ?? { cls, m: 0 };
-        cur.m += r.distance;
-        merged.set(r.name, cur);
+        const cur = merged.get(r.name);
+        if (!cur) merged.set(r.name, { cls, m: r.distance, longest: r });
+        else {
+          cur.m += r.distance;
+          if (r.distance > cur.longest.distance) cur.longest = r;
+        }
       }
       for (const [name, v] of merged) {
         const pts = v.m * (ALLEY_RATE[v.cls] ?? 0) * emphasis.alley;
         alleyMeters += v.m;
         alleyPoints += pts;
-        alleyHits.push({ name, roadClass: v.cls, meters: v.m, points: pts });
+        alleyHits.push({ name, roadClass: v.cls, meters: v.m, points: pts, ...anchorOf(v.longest) });
       }
     }
   }

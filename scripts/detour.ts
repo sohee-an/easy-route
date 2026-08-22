@@ -47,10 +47,9 @@ async function main() {
     console.log('피할 지점이 없습니다.');
     return;
   }
-  console.log(
-    `피할 지점  ${target.label}  ${target.points.toFixed(1)}점 (전체의 ${((target.points / base.score.total) * 100).toFixed(0)}%)` +
-      `  "${target.guidance}"\n`,
-  );
+  console.log(`피할 지점  ${target.label}  [${target.x.toFixed(5)}, ${target.y.toFixed(5)}]
+`);
+
 
   const d = await detourAround(origin, destination, base, target, scoreOptions);
   if (d.candidates.length === 0) {
