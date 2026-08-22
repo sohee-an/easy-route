@@ -1,69 +1,64 @@
-import Image from "next/image";
+import { Disclaimer } from '@/components/Disclaimer';
+import { SearchForm } from '@/components/SearchForm';
+
+/** 공유 링크로 처음 들어온 사람이 3초 안에 알아야 할 것. */
+const POINTS = [
+  {
+    title: '어디에 있는지까지',
+    body: '“유턴 1회”가 아니라 “출발 9.2km 지점에 유턴”이라고 알려드립니다.',
+  },
+  {
+    title: '여유가 짧은 곳은 따로',
+    body: '직전 안내에서 31m밖에 없는 좌회전처럼, 차로를 옮길 틈이 없는 지점을 표시합니다.',
+  },
+  {
+    title: '걸리면 다른 길로',
+    body: '피하고 싶은 게 있으면 그걸 덜 만나는 길을 찾아 시간 차이와 함께 보여드립니다.',
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="mx-auto w-full max-w-md flex-1 px-5 py-10 md:max-w-5xl md:px-8 md:py-20">
+      <div className="md:grid md:grid-cols-2 md:items-start md:gap-14">
+        <header className="md:pt-2">
+          <h1 className="text-[28px] font-bold tracking-tight md:text-[40px]">쉬운 길</h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-neutral-600 md:mt-3 md:text-[18px] dark:text-neutral-400">
+            빠른 길 말고{' '}
+            <strong className="font-semibold text-neutral-900 dark:text-neutral-100">덜 어려운 길</strong>. 출발 전에
+            이 길에 뭐가 있는지 미리 확인하세요.
           </p>
+
+          <ul className="mt-8 hidden space-y-5 md:block">
+            {POINTS.map((p) => (
+              <li key={p.title}>
+                <h2 className="text-[15px] font-semibold">{p.title}</h2>
+                <p className="mt-1 text-[14px] leading-relaxed text-neutral-500">{p.body}</p>
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-8 hidden text-[13px] text-neutral-400 md:block">
+            길 안내 자체는 카카오맵이 합니다. 이 서비스는 어느 길로 갈지만 정해드립니다.
+          </p>
+        </header>
+
+        <div className="mt-8 md:mt-0 md:rounded-2xl md:border md:border-neutral-200 md:p-7 dark:md:border-neutral-800">
+          <SearchForm />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+
+      {/* 좁은 화면에서는 폼이 먼저 보여야 하므로 설명을 아래로 내린다 */}
+      <ul className="mt-10 space-y-5 md:hidden">
+        {POINTS.map((p) => (
+          <li key={p.title}>
+            <h2 className="text-[15px] font-semibold">{p.title}</h2>
+            <p className="mt-1 text-[14px] leading-relaxed text-neutral-500">{p.body}</p>
+          </li>
+        ))}
+      </ul>
+
+      <Disclaimer />
+    </main>
   );
 }

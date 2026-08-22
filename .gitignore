@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 공공데이터 원본 (용량이 크고 재다운로드 가능)
+/data
