@@ -6,7 +6,7 @@
  */
 export default function Loading() {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-5 py-8">
+    <main className="mx-auto w-full max-w-md flex-1 px-5 py-8 md:max-w-5xl md:px-8">
       <div className="animate-pulse space-y-4">
         <div className="h-4 w-24 rounded bg-neutral-200 dark:bg-neutral-800" />
         <div className="h-6 w-52 rounded bg-neutral-200 dark:bg-neutral-800" />

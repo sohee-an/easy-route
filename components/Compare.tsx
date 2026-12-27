@@ -59,7 +59,7 @@ export function Compare({
                 </div>
 
                 <div className="mt-1.5 flex items-center gap-2">
-                  <span className="w-[132px] shrink-0 text-[12px] tabular-nums text-neutral-500">
+                  <span className="w-[156px] shrink-0 whitespace-nowrap text-[12px] tabular-nums text-neutral-500">
                     {km(c.distance)} · {min(c.duration)} · 주의 {c.hazards.length}곳
                   </span>
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">

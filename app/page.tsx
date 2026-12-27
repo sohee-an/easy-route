@@ -1,5 +1,7 @@
 import { Disclaimer } from '@/components/Disclaimer';
+import { RoadLinks } from '@/components/RoadLinks';
 import { SearchForm } from '@/components/SearchForm';
+import { ROADS } from '@/lib/roads';
 
 /** 공유 링크로 처음 들어온 사람이 3초 안에 알아야 할 것. */
 const POINTS = [
@@ -57,6 +59,10 @@ export default function Home() {
           </li>
         ))}
       </ul>
+
+      <div className="mt-12 md:mt-20">
+        <RoadLinks title="이런 길부터 미리 보기" roads={ROADS} />
+      </div>
 
       <Disclaimer />
     </main>

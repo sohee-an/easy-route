@@ -73,6 +73,8 @@ export function RouteMap({ choices, selected, origin, destination }: Props) {
   const lines = useRef<KakaoPolyline[]>([]);
   const pins = useRef<KakaoOverlay[]>([]);
   const map = useRef<KakaoMap | null>(null);
+  /** 경로 전체가 보이게 맞춘다. 크기가 바뀔 때도 다시 불러야 출발지가 밖으로 안 밀린다 */
+  const fit = useRef<() => void>(() => {});
   const sdk = useRef<KakaoMaps | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   // 지도는 비동기로 뜬다. 핀 그리는 effect 가 먼저 돌면 아무것도 안 찍히고,
@@ -117,7 +119,8 @@ export function RouteMap({ choices, selected, origin, destination }: Props) {
           new maps.Marker({ map: m, position: ll });
         }
 
-        m.setBounds(bounds, 40, 24, 24, 24);
+        fit.current = () => m.setBounds(bounds, 40, 24, 24, 24);
+        fit.current();
         setReady((n) => n + 1);
       })
       .catch((e: Error) => {
@@ -135,7 +138,10 @@ export function RouteMap({ choices, selected, origin, destination }: Props) {
   useEffect(() => {
     const el = box.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => map.current?.relayout());
+    const ro = new ResizeObserver(() => {
+      map.current?.relayout();
+      fit.current();
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, [ready]);
@@ -181,13 +187,17 @@ export function RouteMap({ choices, selected, origin, destination }: Props) {
     return (
       <div className="rounded-2xl bg-neutral-100 px-4 py-5 text-[13px] leading-relaxed text-neutral-500 dark:bg-neutral-800">
         <p className="font-medium text-neutral-700 dark:text-neutral-300">지도를 불러오지 못했습니다.</p>
-        <p className="mt-1.5 text-neutral-500">
-          카카오 developers → <span className="whitespace-nowrap">앱 설정 → 플랫폼 → Web</span> 에 아래 주소를
-          등록해야 합니다.
-        </p>
-        <code className="mt-2 block rounded-lg bg-neutral-200/70 px-2.5 py-1.5 font-mono text-[12px] text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
-          {origin_}
-        </code>
+        {process.env.NODE_ENV === 'development' && (
+          <>
+            <p className="mt-1.5 text-neutral-500">
+              카카오 developers → <span className="whitespace-nowrap">앱 설정 → 플랫폼 → Web</span> 에 아래 주소를
+              등록해야 합니다.
+            </p>
+            <code className="mt-2 block rounded-lg bg-neutral-200/70 px-2.5 py-1.5 font-mono text-[12px] text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
+              {origin_}
+            </code>
+          </>
+        )}
         <p className="mt-2 text-[12px] text-neutral-400">경로 비교와 안내 링크는 지도 없이도 그대로 됩니다.</p>
       </div>
     );
