@@ -48,6 +48,17 @@ export function toQuery(s: Search): string {
   return p.toString();
 }
 
+/** 출발과 도착을 바꾼 주소. 이름이 없던 곳은 기본 이름도 자리에 맞게 바꾼다. */
+export function returnHref(s: Search): string {
+  return `/result?${toQuery({
+    origin: s.destination,
+    destination: s.origin,
+    originName: s.destinationName === '도착지' ? '출발지' : s.destinationName,
+    destinationName: s.originName === '출발지' ? '도착지' : s.originName,
+    tags: s.tags,
+  })}`;
+}
+
 export function withTagToggled(s: Search, tag: AvoidTag): string {
   const tags = s.tags.includes(tag) ? s.tags.filter((t) => t !== tag) : [...s.tags, tag];
   return `/result?${toQuery({ ...s, tags })}`;

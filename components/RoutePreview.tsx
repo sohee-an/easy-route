@@ -1,5 +1,6 @@
 'use client';
 
+import { ReturnLink } from './ReturnLink';
 import { ShareButton } from './ShareButton';
 import { atLabel } from '@/lib/hazard';
 import { NO_REASON } from '@/lib/reasons';
@@ -14,10 +15,12 @@ export function RoutePreview({
   choice,
   tagsSelected,
   shareTitle,
+  returnHref,
 }: {
   choice: ChoiceView;
   tagsSelected: boolean;
   shareTitle: string;
+  returnHref: string;
 }) {
   const unverifiedLabels = choice.unverified.join(', ');
   const shareSummary = [
@@ -144,7 +147,10 @@ export function RoutePreview({
         </p>
       )}
 
-      <ShareButton title={shareTitle} summary={shareSummary} />
+      <div className="grid grid-cols-2 items-start gap-2">
+        <ReturnLink href={returnHref} />
+        <ShareButton title={shareTitle} summary={shareSummary} />
+      </div>
     </section>
   );
 }

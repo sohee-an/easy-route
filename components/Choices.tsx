@@ -3,7 +3,7 @@ import { Toast } from '@/components/Toast';
 import type { Frontier } from '@/lib/frontier';
 import { object, subject } from '@/lib/korean';
 import { TAGS } from '@/lib/prefs';
-import type { Search } from '@/lib/query';
+import { toQuery, type Search } from '@/lib/query';
 import type { AvoidTag } from '@/lib/types';
 import { toView } from '@/lib/view';
 
@@ -33,7 +33,7 @@ export function Choices({ search, frontier }: { search: Search; frontier: Fronti
         마운트할 때 한 번만 돌기 때문이다. 피하겠다고 고른 걸 그대로 보여주게 된다.
       */}
       <ResultView
-        key={search.tags.join(',')}
+        key={toQuery(search)}
         choices={views}
         search={search}
         primary={frontier.primary}
@@ -61,6 +61,7 @@ export function Failure({ message }: { message: string }) {
   return (
     <p className="rounded-xl bg-danger-soft px-4 py-3 text-[13px] leading-relaxed text-danger">
       경로를 찾지 못했습니다. 출발지나 도착지 주변에 차로 갈 수 있는 도로가 없을 수 있습니다.
+      공항이나 역처럼 넓은 곳은 주차장 이름으로 다시 찾아보세요.
       <br />
       <span className="opacity-70">{message}</span>
     </p>

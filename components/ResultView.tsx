@@ -5,7 +5,7 @@ import { Compare } from './Compare';
 import { RouteMap } from './RouteMap';
 import { RoutePreview } from './RoutePreview';
 import { RetryTags } from './RetryTags';
-import type { Search } from '@/lib/query';
+import { returnHref, type Search } from '@/lib/query';
 import type { ChoiceView } from '@/lib/view';
 
 /**
@@ -39,6 +39,7 @@ export function ResultView({
           choice={choices[selected]}
           tagsSelected={search.tags.length > 0}
           shareTitle={`${search.originName} → ${search.destinationName}`}
+          returnHref={returnHref(search)}
         />
 
         <RetryTags search={search} present={choices[selected].present} />

@@ -19,7 +19,8 @@ export const METRO_ROADS: Road[] = [
   road('gangnam-jamsil', '강남역', '잠실역'),
   road('hongdae-yeouido', '홍대입구역', '여의도역'),
   road('seoul-station-gimpo-airport', '서울역', '김포공항', '서울역', '김포국제공항'),
-  road('gangnam-incheon-airport', '강남역', '인천공항', '강남역', '인천국제공항 제1여객터미널'),
+  // 터미널 좌표에서 출발하면 카카오가 도로 통제(코드 105)로 막아 돌아오는 길이 안 나온다
+  road('gangnam-incheon-airport', '강남역', '인천공항', '강남역', '인천국제공항 제1여객터미널 단기주차장'),
   road('jamsil-hanam-starfield', '잠실역', '스타필드 하남'),
   road('suwon-everland', '수원역', '에버랜드'),
   road('pangyo-suwon', '판교역', '수원역'),
