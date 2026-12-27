@@ -46,7 +46,7 @@ export async function generateMetadata(props: PageProps<'/result'>): Promise<Met
   return {
     title: `${title} | 쉬운 길`,
     description,
-    openGraph: { title, description, type: 'website' },
+    openGraph: { title, description, type: 'website', images: '/opengraph-image.png' },
     // 주소가 무한히 많다. 검색에는 /road 페이지만 올린다
     robots: { index: false },
   };

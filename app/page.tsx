@@ -1,7 +1,15 @@
+import type { Metadata } from 'next';
 import { Disclaimer } from '@/components/Disclaimer';
+import { JsonLd } from '@/components/JsonLd';
 import { RoadLinks } from '@/components/RoadLinks';
 import { SearchForm } from '@/components/SearchForm';
 import { METRO_ROADS, OTHER_ROADS } from '@/lib/roads';
+import { siteUrl } from '@/lib/site';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: { siteName: '쉬운 길', type: 'website', locale: 'ko_KR', url: '/' },
+};
 
 /** 공유 링크로 처음 들어온 사람이 3초 안에 알아야 할 것. */
 const POINTS = [
@@ -48,6 +56,7 @@ export default function Home() {
         <RoadLinks title="다른 지역" roads={OTHER_ROADS} />
       </div>
 
+      <JsonLd data={{ '@type': 'WebSite', name: '쉬운 길', url: siteUrl(), inLanguage: 'ko' }} />
       <Disclaimer />
     </main>
   );
