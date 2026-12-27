@@ -1,4 +1,5 @@
 import { findRoad } from './roads';
+import { siteUrl } from './site';
 
 export type Verdict = 'match' | 'differ';
 
@@ -22,38 +23,45 @@ export function parseFeedback(body: unknown): Feedback | null {
   return { road, verdict, reason: reason as Reason };
 }
 
-const config = () => {
-  const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '');
-  const key = process.env.SUPABASE_SECRET_KEY?.trim();
-  return url && key ? { url, key } : null;
-};
+/** 노션의 "쉬운 길 답변" 표. 주소일 뿐이라 키가 없으면 열 수 없다. */
+const NOTION_TABLE = '443d9ab9-9d63-819b-ae2b-000b1eb76690';
+const token = () => process.env.NOTION_TOKEN?.trim() || null;
 
 /** 저장할 곳이 없으면 버튼을 숨긴다. 눌러도 사라지는 의견을 받으면 안 된다. */
-export const feedbackEnabled = () => config() !== null;
+export const feedbackEnabled = () => token() !== null;
 
-async function call(query: string, init: RequestInit = {}): Promise<boolean> {
-  const c = config();
-  if (!c) return false;
-  try {
-    const res = await fetch(`${c.url}/rest/v1/road_feedback${query}`, {
-      ...init,
-      headers: { apikey: c.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      cache: 'no-store',
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!res.ok) console.error(`road_feedback ${res.status}:`, (await res.text()).slice(0, 300));
-    return res.ok;
-  } catch (e) {
-    console.error('road_feedback:', e);
-    return false;
-  }
+/** 노션 표의 칸 이름과 같아야 한다. 표에서 이름을 바꾸면 저장이 실패한다. */
+export function toNotionRow({ road, verdict, reason }: Feedback) {
+  const r = findRoad(road)!;
+  return {
+    길: { title: [{ text: { content: `${r.from} → ${r.to}` } }] },
+    답: { select: { name: verdict === 'match' ? '맞았어요' : '달랐어요' } },
+    ...(reason && { '뭐가 달랐나': { select: { name: REASONS[reason] } } }),
+    페이지: { url: `${siteUrl()}/road/${road}` },
+  };
 }
 
-export const saveFeedback = (f: Feedback) => call('', { method: 'POST', body: JSON.stringify(f) });
-
-/** 무료 디비는 일주일 동안 거의 안 쓰이면 멈춘다. 하루에 몇 번은 읽어서 깨워 둔다. */
-export async function keepAwake(): Promise<boolean> {
-  let ok = true;
-  for (let i = 0; i < 5; i++) ok = (await call('?select=id&limit=1')) && ok;
-  return ok;
+export async function saveFeedback(f: Feedback): Promise<boolean> {
+  const key = token();
+  if (!key) return false;
+  try {
+    const res = await fetch(`${process.env.NOTION_API ?? 'https://api.notion.com'}/v1/pages`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        'Notion-Version': '2025-09-03',
+      },
+      body: JSON.stringify({
+        parent: { type: 'data_source_id', data_source_id: NOTION_TABLE },
+        properties: toNotionRow(f),
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) console.error(`노션 저장 ${res.status}:`, (await res.text()).slice(0, 300));
+    return res.ok;
+  } catch (e) {
+    console.error('노션 저장:', e);
+    return false;
+  }
 }
