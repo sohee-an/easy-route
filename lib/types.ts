@@ -142,6 +142,8 @@ export type Priority = 'RECOMMEND' | 'TIME' | 'DISTANCE';
 export type Avoid = 'ferries' | 'toll' | 'motorway' | 'schoolzone' | 'uturn';
 
 export type RouteOptions = {
+  /** 많이 부를 때는 늦는 하나를 오래 기다리지 않고 끊는다. */
+  timeoutMs?: number;
   priority?: Priority;
   avoid?: Avoid[];
   alternatives?: boolean;

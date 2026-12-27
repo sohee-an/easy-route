@@ -29,10 +29,10 @@ const TIMEOUT_MS = 8000;
 /** 우회 후보는 여러 개를 덤으로 찾는 것이다. 하나가 늦다고 사람을 8초씩 세워두지 않는다. */
 const DETOUR_TIMEOUT_MS = 3500;
 
-async function kakaoFetch(url: string): Promise<unknown> {
+async function kakaoFetch(url: string, timeoutMs = TIMEOUT_MS): Promise<unknown> {
   const res = await fetch(url, {
     headers: { Authorization: `KakaoAK ${restKey()}` },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const body = await res.text();
   if (!res.ok) {
@@ -42,9 +42,14 @@ async function kakaoFetch(url: string): Promise<unknown> {
 }
 
 /** 좌표는 x=경도, y=위도. */
-export async function searchPlace(query: string, size = 5): Promise<Place[]> {
-  const url = `${LOCAL}?query=${encodeURIComponent(query)}&size=${size}`;
-  const json = (await kakaoFetch(url)) as {
+export async function searchPlace(
+  query: string,
+  size = 5,
+  near?: { at: Coord; radius: number; timeoutMs?: number },
+): Promise<Place[]> {
+  const around = near ? `&x=${near.at.x}&y=${near.at.y}&radius=${near.radius}` : '';
+  const url = `${LOCAL}?query=${encodeURIComponent(query)}&size=${size}${around}`;
+  const json = (await kakaoFetch(url, near?.timeoutMs)) as {
     documents: Array<{
       id: string;
       place_name: string;
@@ -96,6 +101,7 @@ export async function getDirections(
 ): Promise<DirectionsResponse> {
   return (await kakaoFetch(
     directionsUrl(origin, destination, opts),
+    opts.timeoutMs,
   )) as DirectionsResponse;
 }
 

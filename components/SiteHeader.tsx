@@ -9,7 +9,15 @@ export function SiteHeader() {
         <Signpost size={22} weight="fill" className="text-accent" aria-hidden />
         쉬운 길
       </Link>
-      <InstallButton />
+      <div className="flex items-center gap-1">
+        <Link
+          href="/practice"
+          className="flex min-h-10 items-center rounded-xl px-3 text-[15px] font-medium transition-colors duration-200 hover:bg-tile"
+        >
+          연습 코스
+        </Link>
+        <InstallButton />
+      </div>
     </header>
   );
 }

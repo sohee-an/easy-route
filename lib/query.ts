@@ -63,3 +63,16 @@ export function withTagToggled(s: Search, tag: AvoidTag): string {
   const tags = s.tags.includes(tag) ? s.tags.filter((t) => t !== tag) : [...s.tags, tag];
   return `/result?${toQuery({ ...s, tags })}`;
 }
+
+/** 연습 코스의 출발지. 저장하지 않고 주소에만 둔다. */
+export function parseHome(
+  params: Record<string, string | string[] | undefined>,
+): { name: string; coord: Coord } | null {
+  const one = (k: string) => (Array.isArray(params[k]) ? params[k][0] : params[k]);
+  const at = coord(one('o'));
+  return at && { name: one('on') || '출발지', coord: at };
+}
+
+export function toHomeQuery(home: { name: string; coord: Coord }): string {
+  return new URLSearchParams({ o: `${home.coord.x},${home.coord.y}`, on: home.name }).toString();
+}
