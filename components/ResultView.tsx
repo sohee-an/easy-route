@@ -17,10 +17,12 @@ export function ResultView({
   choices,
   search,
   primary,
+  parking,
 }: {
   choices: ChoiceView[];
   search: Search;
   primary: number;
+  parking: React.ReactNode;
 }) {
   const [selected, setSelected] = useState(primary);
   const [all, setAll] = useState(false);
@@ -51,6 +53,8 @@ export function ResultView({
           shareTitle={`${search.originName} → ${search.destinationName}`}
           returnHref={returnHref(search)}
         />
+
+        {parking}
 
         <RetryTags search={search} present={choices[selected].present} />
 

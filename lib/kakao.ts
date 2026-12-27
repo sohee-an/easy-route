@@ -10,10 +10,14 @@ import type {
   ScoreOptions,
 } from './types';
 import { scoreRoute } from './score';
+import type { Parking } from './parking';
 
 const NAVI = 'https://apis-navi.kakaomobility.com/v1/directions';
 const NAVI_WP = 'https://apis-navi.kakaomobility.com/v1/waypoints/directions';
 const LOCAL = 'https://dapi.kakao.com/v2/local/search/keyword.json';
+const LOCAL_CATEGORY = 'https://dapi.kakao.com/v2/local/search/category.json';
+/** 길을 보는 데 꼭 필요한 정보는 아니라 늦으면 뺀다. */
+const PARKING_TIMEOUT_MS = 3000;
 
 function restKey(): string {
   const key = process.env.KAKAO_REST_KEY;
@@ -64,6 +68,22 @@ export async function searchPlace(
     name: d.place_name,
     address: d.address_name,
     roadAddress: d.road_address_name,
+    x: Number(d.x),
+    y: Number(d.y),
+  }));
+}
+
+/** 도착지에서 가까운 순서로 주차장을 찾는다. 자리와 요금은 카카오가 주지 않는다. */
+export async function parkingAround(at: Coord, radius: number): Promise<Parking[]> {
+  const url = `${LOCAL_CATEGORY}?category_group_code=PK6&x=${at.x}&y=${at.y}&radius=${radius}&sort=distance&size=15`;
+  const json = (await kakaoFetch(url, PARKING_TIMEOUT_MS)) as {
+    documents: Array<{ id: string; place_name: string; category_name: string; distance: string; x: string; y: string }>;
+  };
+  return json.documents.map((d) => ({
+    id: d.id,
+    name: d.place_name,
+    isPublic: d.category_name.includes('공영주차장'),
+    meters: Number(d.distance),
     x: Number(d.x),
     y: Number(d.y),
   }));

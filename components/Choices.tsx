@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { ParkingNear } from '@/components/ParkingNear';
 import { ResultView } from '@/components/ResultView';
 import type { Frontier } from '@/lib/frontier';
 import { toQuery, type Search } from '@/lib/query';
@@ -30,6 +32,11 @@ export function Choices({ search, frontier }: { search: Search; frontier: Fronti
         choices={views}
         search={search}
         primary={frontier.primary}
+        parking={
+          <Suspense fallback={null}>
+            <ParkingNear search={search} />
+          </Suspense>
+        }
       />
 
       {frontier.choices.length === 1 && (

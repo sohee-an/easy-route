@@ -1,5 +1,6 @@
 import { clockOf, roundaboutClockOf } from './score';
-import type { ScoreHit, ScoreResult } from './types';
+import { howOf, type How } from './howto';
+import type { ScoreResult } from './types';
 
 /**
  * 출발 전에 미리 알려줄 지점. 채점과 달리 이쪽은 검증이 필요 없다 —
@@ -18,7 +19,10 @@ export type Hazard = {
   gapMeters: number;
   side: 'left' | 'right' | 'none';
   tight: boolean;
-  advice: string;
+  /** 같은 종류는 방법도 같다. 화면은 종류마다 한 번만 설명한다 */
+  how: How;
+  /** 앞 안내를 지나고 준비할 수 있는 거리 */
+  room: string;
 };
 
 const LEFT = new Set([1, 5, 8, 11, 43, 46, 82]);
@@ -34,21 +38,6 @@ function sideOf(type: number): Hazard['side'] {
 
 /** 차로를 옮길 여유가 없는 기준. 채점의 간격 배수와 같은 선을 쓴다. */
 const TIGHT_M = 150;
-
-function adviceFor(hit: ScoreHit, side: Hazard['side'], tight: boolean): string {
-  if (hit.type === 3 || hit.type === 23) {
-    return '유턴 구간';
-  }
-  if (roundaboutClockOf(hit.type) !== null) return '회전교차로, 진입 전에 속도를 줄이세요';
-  if ([10, 11, 12, 45, 46, 47, 49].includes(hit.type)) return '합류 구간, 가속하면서 옆을 봐야 합니다';
-  if (side === 'left') {
-    return tight ? '왼쪽 차로로, 여유가 짧습니다' : '미리 왼쪽 차로로 붙으세요';
-  }
-  if (side === 'right') {
-    return tight ? '오른쪽 차로로, 여유가 짧습니다' : '미리 오른쪽 차로로 붙으세요';
-  }
-  return ''; // 간격이 짧다는 말은 화면이 따로 붙인다
-}
 
 /** "판교IC 방면으로 좌회전" → "판교IC 방면". 운전 중에 셀 수 없는 km 대신 표지판에서 찾을 말이다. */
 export function towardOf(guidance: string): string {
@@ -87,9 +76,22 @@ export function hazardsOf(score: ScoreResult, max = 6): Hazard[] {
         gapMeters: h.distance,
         side,
         tight,
-        advice: adviceFor(h, side, tight),
+        how: howOf(h.type, side),
+        room: roomOf(h.distance, h.atMeters),
       };
     });
+}
+
+/** 옮길 거리가 얼마나 있는지. 초보가 제일 어려워하는 "언제 바꾸지"에 대한 답이다. */
+export function roomOf(gapMeters: number, atMeters: number): string {
+  if (gapMeters < TIGHT_M) {
+    return atMeters === gapMeters ? '출발하자마자 바로 나옵니다' : `앞 안내에서 ${gapMeters}m 뒤, 아주 짧습니다`;
+  }
+  const from = atMeters === gapMeters ? '출발하고' : '앞 안내에서';
+  const gap = gapMeters < 1000 ? `${Math.round(gapMeters / 10) * 10}m` : `${(gapMeters / 1000).toFixed(1)}km`;
+  if (gapMeters <= 300) return `${from} ${gap} 뒤, 바로 준비하세요`;
+  if (gapMeters < 500) return `${from} ${gap} 뒤`;
+  return `${from} ${gap} 뒤, 여유 있습니다`;
 }
 
 /** "출발 1.2km 지점" */

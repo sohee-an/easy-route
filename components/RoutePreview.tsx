@@ -94,6 +94,13 @@ export function RoutePreview({
       )}
 
       {hazards.length > 0 && (
+        <p className="rounded-xl bg-accent-soft px-3.5 py-3 text-[14px] leading-relaxed">
+          <strong className="font-semibold">길을 놓쳐도 괜찮습니다.</strong> 급하게 끼어들지 말고 그대로 가세요. 내비가 새 길을
+          알려줍니다.
+        </p>
+      )}
+
+      {hazards.length > 0 && (
         <ol className="relative pt-1">
           <li className="relative flex gap-3.5 pb-5">
             <Rail />
@@ -121,11 +128,11 @@ export function RoutePreview({
                   <span className="shrink-0 text-[13px] tabular-nums text-sub">{atLabel(h.atMeters)}</span>
                 </span>
                 {h.toward && <span className="mt-0.5 block text-[14px] font-medium leading-relaxed">{h.toward}</span>}
-                {h.advice && <span className="mt-0.5 block text-[14px] leading-relaxed text-sub">{h.advice}</span>}
-                {h.tight && (
-                  <span className="mt-0.5 block text-[14px] font-medium text-danger">
-                    {h.atMeters === h.gapMeters ? '출발하자마자 바로 나옵니다' : `바로 앞 안내와 ${h.gapMeters}m 간격`}
-                  </span>
+                <span className={`mt-0.5 block text-[14px] leading-relaxed ${h.tight ? 'font-medium text-danger' : 'text-sub'}`}>
+                  {h.room}
+                </span>
+                {h.how.text && hazards.findIndex((o) => o.how.kind === h.how.kind) === i && (
+                  <span className="mt-2 block rounded-xl bg-tile px-3.5 py-3 text-[14px] leading-relaxed">{h.how.text}</span>
                 )}
               </span>
             </li>

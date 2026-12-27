@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hazardsOf, towardOf } from './hazard';
+import { hazardsOf, roomOf, towardOf } from './hazard';
+import { pickParking, type Parking } from './parking';
 import { returnHref, parseSearch, type Search } from './query';
 import { ROADS } from './roads';
 import { MVP_TAGS, TAGS } from './prefs';
@@ -104,4 +105,27 @@ test('고른 것이 줄었는지 있는 그대로 말한다', () => {
   assert.equal(say([1, 1], [1, 1]), '2회');
   assert.equal(say([1, 1], [1]), '1회 → 2회');
   assert.equal(say([], []), '원래 없어요');
+});
+
+test('유턴, 합류, 회전교차로, 출구, 좌회전에는 저마다 하는 방법이 붙는다', () => {
+  const kinds = [3, 10, 45, 72, 7, 1].map((t) => hazards([guide(t, '안내')])[0].how);
+  assert.deepEqual(kinds.map((h) => h.kind), ['uturn', 'merge', 'merge', 'roundabout', 'exit', 'left']);
+  assert.ok(kinds.every((h) => h.text));
+});
+
+test('준비할 거리가 짧으면 짧다고 말한다', () => {
+  assert.equal(roomOf(80, 2000), '앞 안내에서 80m 뒤, 아주 짧습니다');
+  assert.equal(roomOf(80, 80), '출발하자마자 바로 나옵니다');
+  assert.equal(roomOf(300, 2000), '앞 안내에서 300m 뒤, 바로 준비하세요');
+  assert.equal(roomOf(1240, 5000), '앞 안내에서 1.2km 뒤, 여유 있습니다');
+});
+
+test('주차장은 공영을 챙기고, 아파트와 같은 건물은 뺀다', () => {
+  const p = (name: string, meters: number, isPublic = false): Parking => ({
+    id: name, name, meters, isPublic, x: 127 + meters / 90_000, y: 37,
+  });
+  const got = pickParking([
+    p('빌딩 주차장', 100), p('투루파킹 빌딩 주차장', 105), p('숲아파트 주차장', 150), p('상가 주차장', 200), p('공영주차장', 500, true),
+  ]);
+  assert.deepEqual(got.map((x) => x.name), ['빌딩 주차장', '상가 주차장', '공영주차장']);
 });

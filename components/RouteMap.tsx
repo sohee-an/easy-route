@@ -178,7 +178,7 @@ export function RouteMap({ choices, selected, hazards, origin, destination }: Pr
         h.tight ? 'bg-[#b93226]' : 'bg-[#a34a07]',
       ].join(' ');
       el.textContent = String(i + 1);
-      el.title = [h.toward, h.label, h.advice].filter(Boolean).join('. ');
+      el.title = [h.toward, h.label, h.room].filter(Boolean).join('. ');
       return new maps.CustomOverlay({
         map: m,
         position: new maps.LatLng(h.y, h.x),

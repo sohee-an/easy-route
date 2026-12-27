@@ -26,6 +26,13 @@ export function PracticeStages({ stages, missed, home }: { stages: Stage[]; miss
         처음에는 운전에 익숙한 사람과 함께 타세요. 주차장 운영 시간과 요금은 출발 전에 확인하세요.
       </p>
 
+      {!missed && !shown.some((s) => s.id === 'first' || s.id === 'left') && (
+        <p className="mt-4 rounded-xl bg-caution-soft px-3.5 py-3 text-[14px] leading-relaxed">
+          <strong className="font-semibold">이 근처에서는 첫 연습으로 알맞은 쉬운 길을 찾지 못했습니다.</strong> 큰 역이나 번화가
+          대신 조용한 동네나 아파트 이름을 출발지로 넣어보세요.
+        </p>
+      )}
+
       <ol className="mt-5">
         {shown.map((s, i) => {
           const checked = finished.includes(s.id);
