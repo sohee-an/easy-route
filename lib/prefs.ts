@@ -22,7 +22,7 @@ export const TAGS: Record<AvoidTag, TagSpec> = {
   motorway: {
     label: '고속도로',
     api: 'motorway',
-    types: [8, 9, 10],
+    types: [7, 8, 9, 10, 11, 12, 49],
     hint: '합류하면서 옆을 봐야 한다',
     verifiable: true,
   },
@@ -43,7 +43,7 @@ export const TAGS: Record<AvoidTag, TagSpec> = {
   // 아래는 API 옵션이 없다 — 채점과 경유지 우회로만 다룬다
   laneChange: {
     label: '차로 변경',
-    types: [5, 6, 8, 9, 10, 43, 44, 45, 46, 47, 82, 83],
+    types: [5, 6, 7, 8, 9, 10, 11, 12, 42, 43, 44, 45, 46, 47, 49, 82, 83],
     hint: '분기·합류에서 차로를 옮겨야 하는 지점',
     verifiable: true,
   },

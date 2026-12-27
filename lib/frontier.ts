@@ -173,7 +173,8 @@ export async function buildFrontier(
     optionPlans(tags).map(async (p) => {
       try {
         return await fetchCandidates(p.label, origin, destination, p.options, scoreOptions);
-      } catch {
+      } catch (e) {
+        console.error(`후보 ${p.label} 실패:`, e instanceof Error ? e.message : e);
         return [];
       }
     }),

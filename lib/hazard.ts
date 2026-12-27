@@ -17,8 +17,8 @@ export type Hazard = {
   advice: string;
 };
 
-const LEFT = new Set([1, 5, 8, 43, 46, 82]);
-const RIGHT = new Set([2, 6, 9, 44, 47, 83]);
+const LEFT = new Set([1, 5, 8, 11, 43, 46, 82]);
+const RIGHT = new Set([2, 6, 9, 12, 44, 47, 49, 83]);
 
 function sideOf(type: number): Hazard['side'] {
   if (LEFT.has(type)) return 'left';
@@ -36,7 +36,7 @@ function adviceFor(hit: ScoreHit, side: Hazard['side'], tight: boolean): string 
     return tight ? '유턴 — 직전 안내에서 바로 이어집니다' : '유턴 구간';
   }
   if (roundaboutClockOf(hit.type) !== null) return '회전교차로 — 진입 전에 속도를 줄이세요';
-  if ([10, 45, 46, 47].includes(hit.type)) return '합류 구간 — 가속하면서 옆을 봐야 합니다';
+  if ([10, 11, 12, 45, 46, 47, 49].includes(hit.type)) return '합류 구간 — 가속하면서 옆을 봐야 합니다';
   if (side === 'left') {
     return tight ? '왼쪽 차로로 — 여유가 짧습니다' : '미리 왼쪽 차로로 붙으세요';
   }

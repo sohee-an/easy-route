@@ -38,21 +38,27 @@ const BASE_LABEL: Record<number, string> = {
   3: '유턴',
   5: '왼쪽 방향',
   6: '오른쪽 방향',
+  7: '고속도로 출구',
   8: '고속도로 출구(왼쪽)',
   9: '고속도로 출구(오른쪽)',
   10: '고속도로 입구',
+  11: '고속도로 입구(왼쪽)',
+  12: '고속도로 입구(오른쪽)',
   14: '고가도로 진입',
   15: '지하차도 진입',
   16: '고가도로 옆길',
   17: '지하차도 옆길',
+  42: '도시고속 출구',
   43: '도시고속 출구(왼쪽)',
   44: '도시고속 출구(오른쪽)',
   45: '도시고속 입구',
   46: '도시고속 입구(왼쪽)',
   47: '도시고속 입구(오른쪽)',
+  49: '고속도로 진입(오른쪽)',
   82: '왼쪽 직진',
   83: '오른쪽 직진',
   84: '톨게이트',
+  85: '원톨링',
 };
 
 export function labelOf(type: number): string {
@@ -96,24 +102,33 @@ const BASE_WEIGHT: Record<number, number> = {
   3: 6, // 유턴
   5: 4, // 왼쪽 방향 (차로 변경)
   6: 2, // 오른쪽 방향
+  7: 3, // 고속도로 출구 (방향 표시 없음) — 왼쪽·오른쪽의 사이
   8: 5, // 고속도로 출구 (왼쪽)
   9: 2, // 고속도로 출구 (오른쪽) — 차로를 왼쪽으로 옮길 필요가 없다
   10: 5, // 고속도로 입구
+  11: 6, // 고속도로 입구 (왼쪽)
+  12: 5, // 고속도로 입구 (오른쪽)
   14: 2,
   15: 2,
   16: 2,
   17: 2, // 고가·지하차도
+  42: 3, // 도시고속 출구 (방향 표시 없음)
   43: 4, // 도시고속 출구 (왼쪽)
   44: 2, // 도시고속 출구 (오른쪽)
   45: 3, // 도시고속 입구
   46: 4, // 도시고속 입구 (왼쪽)
   47: 3, // 도시고속 입구 (오른쪽)
+  49: 5, // 고속도로 진입 (오른쪽)
   82: 2,
   83: 2, // 왼쪽/오른쪽 직진
   84: 1, // 톨게이트
+  85: 0, // 원톨링 — 멈추거나 차로를 고를 일이 없다
   100: 0,
   101: 0,
 };
+
+/** 주의 목록에 올라가는 최소 점수(hazard.ts)와 같게 둔다. */
+const UNKNOWN_WEIGHT = 2.5;
 
 export function weightOf(type: number): number | null {
   if (type in BASE_WEIGHT) return BASE_WEIGHT[type];
@@ -148,7 +163,7 @@ export function roadClassOf(name: string): RoadClass {
 
 /** 왼쪽 계열 조작 — 그쪽 차로로 미리 옮겨야 하는 것들. */
 function isLeftward(type: number): boolean {
-  if ([1, 5, 8, 43, 46, 82].includes(type)) return true;
+  if ([1, 5, 8, 11, 43, 46, 82].includes(type)) return true;
   const c = clockOf(type);
   if (c !== null) return c >= 6 && c <= 11;
   const r = roundaboutClockOf(type);
@@ -227,11 +242,10 @@ export function scoreRoute(sections: Section[], opts: ScoreOptions = {}): ScoreR
       travelled += g.distance;
       counts[g.type] = (counts[g.type] ?? 0) + 1;
 
-      const weight = weightOf(g.type);
-      if (weight === null) {
-        unknown.add(g.type);
-        return;
-      }
+      const known = weightOf(g.type);
+      if (known === null) unknown.add(g.type);
+      // 모르는 코드를 빼면 고속도로 합류 같은 지점이 조용히 사라진다. 카카오 문구라도 보여준다
+      const weight = known ?? UNKNOWN_WEIGHT;
       if (weight === 0) return;
 
       const approach = roads[Math.max(0, g.road_index - 1)];
@@ -246,7 +260,7 @@ export function scoreRoute(sections: Section[], opts: ScoreOptions = {}): ScoreR
       hits.push({
         index: base + k,
         type: g.type,
-        label: labelOf(g.type),
+        label: known === null ? g.guidance : labelOf(g.type),
         guidance: g.guidance,
         distance: g.distance,
         atMeters: Math.round(travelled),
