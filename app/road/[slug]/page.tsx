@@ -34,15 +34,15 @@ export default async function RoadPage(props: PageProps<'/road/[slug]'>) {
   if (!road) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-5 py-8 md:max-w-5xl md:px-8">
+    <main className="mx-auto w-full max-w-md flex-1 px-5 pb-12 pt-2 md:max-w-5xl md:px-8">
       <header className="mb-6">
-        <Link href="/" className="text-[13px] text-neutral-500 hover:underline">
+        <Link href="/" className="text-[14px] text-sub hover:underline">
           ← 다른 길 찾기
         </Link>
-        <h1 className="mt-2 text-[22px] font-semibold leading-snug md:text-[30px]">
+        <h1 className="mt-2 text-[24px] font-bold leading-snug tracking-tight md:text-[32px]">
           {road.from}에서 {road.to} 운전, 초보가 조심할 곳
         </h1>
-        <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-neutral-500 md:text-[15px]">
+        <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-sub md:text-[15px]">
           지금 교통 상황으로 계산한 길입니다. 시간과 경로는 출발할 때 달라질 수 있습니다.
         </p>
       </header>
@@ -86,8 +86,8 @@ async function load(road: Road) {
 function Loading() {
   return (
     <div className="md:grid md:grid-cols-[minmax(0,1fr)_380px] md:gap-8" role="status">
-      <div className="h-64 animate-pulse rounded-2xl bg-neutral-100 md:h-[62vh] dark:bg-neutral-800" />
-      <p className="mt-4 text-[14px] text-neutral-500 md:mt-0">이 길에 뭐가 있는지 보고 있습니다…</p>
+      <div className="h-64 animate-pulse rounded-2xl bg-tile md:h-[62vh]" />
+      <p className="mt-4 text-[14px] text-sub md:mt-0">이 길에 뭐가 있는지 보고 있습니다…</p>
     </div>
   );
 }

@@ -74,16 +74,16 @@ export function PlaceInput({ label, value, onChange, onSearchError, showLocate }
 
   if (value) {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/60">
-        <span className="shrink-0 text-xs font-medium text-neutral-500">{label}</span>
-        <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{value.name}</span>
+      <div className="flex min-h-14 items-center gap-3 px-4">
+        <span className="shrink-0 text-[14px] font-semibold text-accent">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-[16px] font-medium">{value.name}</span>
         <button
           type="button"
           onClick={() => {
             onChange(null);
             setText('');
           }}
-          className="shrink-0 rounded-lg px-2 py-1 text-xs text-neutral-500 hover:bg-neutral-200 dark:hover:bg-neutral-700"
+          className="shrink-0 rounded-lg px-2.5 py-2 text-[13px] text-sub hover:bg-tile"
         >
           변경
         </button>
@@ -93,8 +93,8 @@ export function PlaceInput({ label, value, onChange, onSearchError, showLocate }
 
   return (
     <div className="relative">
-      <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3 focus-within:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900">
-        <span className="shrink-0 text-xs font-medium text-neutral-500">{label}</span>
+      <div className="flex min-h-14 items-center gap-3 px-4">
+        <span className="shrink-0 text-[14px] font-semibold text-accent">{label}</span>
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -105,15 +105,16 @@ export function PlaceInput({ label, value, onChange, onSearchError, showLocate }
             if (c) onChange({ name: text.trim(), coord: c });
             else if (places[0]) onChange({ name: places[0].name, coord: { x: places[0].x, y: places[0].y } });
           }}
+          aria-label={label}
           placeholder="장소 이름 또는 좌표"
-          className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-neutral-400"
+          className="min-w-0 flex-1 bg-transparent text-[16px] outline-none focus-visible:outline-none placeholder:text-sub"
         />
-        {busy && <span className="shrink-0 text-xs text-neutral-400">…</span>}
+        {busy && <span className="shrink-0 text-xs text-sub">…</span>}
         {showLocate && (
           <button
             type="button"
             onClick={locate}
-            className="shrink-0 rounded-lg border border-neutral-200 px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            className="shrink-0 rounded-lg bg-tile px-2.5 py-2 text-[13px] font-medium hover:bg-line"
           >
             현위치
           </button>
@@ -121,16 +122,16 @@ export function PlaceInput({ label, value, onChange, onSearchError, showLocate }
       </div>
 
       {visible.length > 0 && (
-        <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-neutral-200 bg-white shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+        <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-line bg-paper shadow-[0_12px_32px_rgb(20_40_30/0.14)]">
           {visible.map((p) => (
             <li key={p.id}>
               <button
                 type="button"
                 onClick={() => onChange({ name: p.name, coord: { x: p.x, y: p.y } })}
-                className="block w-full px-4 py-2.5 text-left hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                className="block w-full px-4 py-2.5 text-left hover:bg-tile"
               >
-                <div className="text-[15px] font-medium">{p.name}</div>
-                <div className="truncate text-xs text-neutral-500">{p.roadAddress || p.address}</div>
+                <div className="text-[16px] font-medium">{p.name}</div>
+                <div className="truncate text-xs text-sub">{p.roadAddress || p.address}</div>
               </button>
             </li>
           ))}
@@ -138,7 +139,7 @@ export function PlaceInput({ label, value, onChange, onSearchError, showLocate }
       )}
 
       {asCoord(text) && (
-        <p className="mt-1 px-1 text-xs text-neutral-500">좌표로 인식했습니다. Enter를 누르면 적용됩니다.</p>
+        <p className="mt-1 px-4 pb-3 text-[13px] text-sub">좌표로 인식했습니다. Enter를 누르면 적용됩니다.</p>
       )}
     </div>
   );

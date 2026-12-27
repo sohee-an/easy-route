@@ -24,8 +24,8 @@ export function Compare({
   const worst = Math.max(...choices.map((c) => c.score), 1);
 
   return (
-    <section className="space-y-2">
-      <h2 className="text-[15px] font-semibold">길 비교</h2>
+    <section className="space-y-3">
+      <h2 className="text-[17px] font-bold">길 비교</h2>
 
       <ul className="space-y-1.5">
         {choices.map((c, i) => {
@@ -37,36 +37,36 @@ export function Compare({
                 onClick={onSelect.bind(null, i)}
                 aria-current={here}
                 className={[
-                  'w-full rounded-xl border px-4 py-3 text-left transition-colors',
+                  'w-full rounded-xl border bg-paper px-4 py-3.5 text-left transition duration-200 active:scale-[0.99]',
                   here
-                    ? 'border-neutral-900 dark:border-white'
-                    : 'border-neutral-200 hover:border-neutral-400 dark:border-neutral-700',
+                    ? 'border-accent'
+                    : 'border-transparent hover:border-line',
                 ].join(' ')}
               >
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[14px] font-semibold">{c.name}</span>
+                  <span className="text-[15px] font-semibold">{c.name}</span>
                   {tagsSelected && c.honored && (
-                    <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                    <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[12px] font-semibold text-accent">
                       맞춤형
                     </span>
                   )}
                   {c.gentlest && (
-                    <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                    <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[12px] font-semibold text-accent">
                       가장 순함
                     </span>
                   )}
-                  {here && <span className="ml-auto text-[11px] text-neutral-500">보는 중</span>}
+                  {here && <span className="ml-auto text-[13px] text-sub">보는 중</span>}
                 </div>
 
                 <div className="mt-1.5 flex items-center gap-2">
-                  <span className="w-[156px] shrink-0 whitespace-nowrap text-[12px] tabular-nums text-neutral-500">
+                  <span className="w-[172px] shrink-0 whitespace-nowrap text-[13px] tabular-nums text-sub">
                     {km(c.distance)} · {min(c.duration)} · 주의 {c.hazards.length}곳
                   </span>
-                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
+                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
                     <span
                       className={[
                         'block h-full rounded-full',
-                        c.gentlest ? 'bg-emerald-500' : here ? 'bg-neutral-800 dark:bg-neutral-200' : 'bg-neutral-400',
+                        c.gentlest ? 'bg-accent' : 'bg-sub',
                       ].join(' ')}
                       style={{ width: `${Math.max(4, (c.score / worst) * 100)}%` }}
                     />
@@ -77,7 +77,7 @@ export function Compare({
           );
         })}
       </ul>
-      <p className="text-[11px] text-neutral-400">막대가 짧을수록 초보에게 순한 길입니다.</p>
+      <p className="text-[13px] text-sub">막대가 짧을수록 초보에게 순한 길입니다.</p>
     </section>
   );
 }

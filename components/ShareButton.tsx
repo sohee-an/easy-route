@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ShareNetwork } from '@phosphor-icons/react/dist/ssr';
 
 /**
  * 이 길 공유하기.
@@ -43,12 +44,13 @@ export function ShareButton({ title, summary }: { title: string; summary: string
       <button
         type="button"
         onClick={share}
-        className="w-full rounded-xl border border-neutral-200 py-2.5 text-[14px] font-medium text-neutral-700 transition-colors hover:border-neutral-400 dark:border-neutral-700 dark:text-neutral-200"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-tile py-3.5 text-[15px] font-medium transition duration-200 hover:bg-line active:scale-[0.98]"
       >
+        <ShareNetwork size={18} aria-hidden />
         이 길 공유하기
       </button>
       {done && (
-        <p className="mt-1.5 text-center text-[12px] text-neutral-500">
+        <p className="mt-1.5 text-center text-[13px] text-sub">
           {done === 'copied' ? '링크를 복사했습니다' : '복사하지 못했습니다. 주소창의 링크를 직접 복사해 주세요.'}
         </p>
       )}

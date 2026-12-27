@@ -30,17 +30,17 @@ export function SearchForm() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
+    <div className="space-y-6 md:rounded-2xl md:bg-paper md:p-6">
+      <div className="divide-y divide-line rounded-xl border border-line bg-paper transition-colors focus-within:border-accent">
         <PlaceInput label="출발" value={origin} onChange={setOrigin} onSearchError={onSearchError} showLocate />
         <PlaceInput label="도착" value={destination} onChange={setDestination} onSearchError={onSearchError} />
       </div>
 
       {notice && (
-        <p className="rounded-xl bg-amber-50 px-4 py-3 text-[13px] leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <p className="rounded-xl bg-caution-soft px-4 py-3 text-[13px] leading-relaxed text-caution">
           {notice}
           <br />
-          <span className="text-amber-700 dark:text-amber-300/80">
+          <span className="text-caution">
             그동안은 <code className="font-mono">경도,위도</code> 형식으로 좌표를 직접 넣을 수 있습니다.
           </span>
         </p>
@@ -48,8 +48,8 @@ export function SearchForm() {
 
       <div className="space-y-3">
         <div>
-          <h2 className="text-[15px] font-semibold">뭐가 제일 부담되세요?</h2>
-          <p className="mt-0.5 text-[13px] text-neutral-500">안 골라도 됩니다. 고르면 그걸 덜 만나는 길을 찾습니다.</p>
+          <h2 className="text-[16px] font-semibold">뭐가 제일 부담되세요?</h2>
+          <p className="mt-0.5 text-[14px] text-sub">안 골라도 됩니다. 고르면 그걸 덜 만나는 길을 찾습니다.</p>
         </div>
         <TagChips
           selected={tags}
@@ -61,7 +61,7 @@ export function SearchForm() {
         type="button"
         onClick={submit}
         disabled={!ready}
-        className="w-full rounded-xl bg-neutral-900 py-3.5 text-[15px] font-semibold text-white transition-opacity disabled:opacity-30 dark:bg-white dark:text-neutral-900"
+        className="w-full rounded-xl bg-accent py-4 text-[16px] font-semibold text-on-accent transition duration-200 hover:bg-accent-hover active:scale-[0.98] disabled:bg-tile disabled:text-sub"
       >
         길 찾기
       </button>

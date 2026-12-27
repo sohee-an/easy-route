@@ -33,15 +33,15 @@ const TIGHT_M = 150;
 
 function adviceFor(hit: ScoreHit, side: Hazard['side'], tight: boolean): string {
   if (hit.type === 3 || hit.type === 23) {
-    return tight ? '유턴 — 직전 안내에서 바로 이어집니다' : '유턴 구간';
+    return tight ? '유턴, 직전 안내에서 바로 이어집니다' : '유턴 구간';
   }
-  if (roundaboutClockOf(hit.type) !== null) return '회전교차로 — 진입 전에 속도를 줄이세요';
-  if ([10, 11, 12, 45, 46, 47, 49].includes(hit.type)) return '합류 구간 — 가속하면서 옆을 봐야 합니다';
+  if (roundaboutClockOf(hit.type) !== null) return '회전교차로, 진입 전에 속도를 줄이세요';
+  if ([10, 11, 12, 45, 46, 47, 49].includes(hit.type)) return '합류 구간, 가속하면서 옆을 봐야 합니다';
   if (side === 'left') {
-    return tight ? '왼쪽 차로로 — 여유가 짧습니다' : '미리 왼쪽 차로로 붙으세요';
+    return tight ? '왼쪽 차로로, 여유가 짧습니다' : '미리 왼쪽 차로로 붙으세요';
   }
   if (side === 'right') {
-    return tight ? '오른쪽 차로로 — 여유가 짧습니다' : '미리 오른쪽 차로로 붙으세요';
+    return tight ? '오른쪽 차로로, 여유가 짧습니다' : '미리 오른쪽 차로로 붙으세요';
   }
   return tight ? '직전 안내에서 바로 이어집니다' : '';
 }
@@ -74,5 +74,5 @@ export function hazardsOf(score: ScoreResult, max = 6): Hazard[] {
 
 /** "출발 1.2km 지점" */
 export function atLabel(meters: number): string {
-  return meters < 1000 ? `출발 ${Math.round(meters / 10) * 10}m` : `출발 ${(meters / 1000).toFixed(1)}km`;
+  return meters < 1000 ? `출발 후 ${Math.round(meters / 10) * 10}m` : `출발 후 ${(meters / 1000).toFixed(1)}km`;
 }

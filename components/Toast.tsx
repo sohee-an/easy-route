@@ -31,12 +31,12 @@ export function Toast({ message, ttl = 10000 }: { message: string; ttl?: number 
         type="button"
         onClick={() => setShow(false)}
         className={[
-          'pointer-events-auto max-w-md rounded-xl bg-neutral-900/95 px-4 py-3 text-left text-[13px] leading-relaxed text-white shadow-lg backdrop-blur transition-all duration-300 dark:bg-neutral-100/95 dark:text-neutral-900',
+          'pointer-events-auto max-w-md rounded-xl bg-ink px-4 py-3 text-left text-[14px] leading-relaxed text-bg shadow-lg backdrop-blur transition-all duration-300',
           show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0',
         ].join(' ')}
       >
         {message}
-        <span className="ml-2 opacity-50">닫기</span>
+        <span className="ml-2 opacity-75">닫기</span>
       </button>
     </div>
   );

@@ -20,7 +20,6 @@ type KakaoMaps = {
   LatLngBounds: new () => KakaoBounds;
   Map: new (el: HTMLElement, opts: Record<string, unknown>) => KakaoMap;
   Polyline: new (opts: Record<string, unknown>) => KakaoPolyline;
-  Marker: new (opts: Record<string, unknown>) => unknown;
   CustomOverlay: new (opts: Record<string, unknown>) => KakaoOverlay;
 };
 declare global {
@@ -58,8 +57,8 @@ function loadSdk(appKey: string): Promise<KakaoMaps> {
   });
 }
 
-const ACTIVE = '#059669';
-const IDLE = '#94a3b8';
+const ACTIVE = '#1d6b4a';
+const IDLE = '#8a978f';
 
 type Props = {
   choices: ChoiceView[];
@@ -113,10 +112,16 @@ export function RouteMap({ choices, selected, origin, destination }: Props) {
           return line;
         });
 
-        for (const p of [origin, destination]) {
+        for (const [p, name] of [
+          [origin, '출발'],
+          [destination, '도착'],
+        ] as const) {
           const ll = new maps.LatLng(p.y, p.x);
           bounds.extend(ll);
-          new maps.Marker({ map: m, position: ll });
+          const el = document.createElement('div');
+          el.className = 'rounded-full bg-[#1d6b4a] px-2.5 py-1 text-[12px] font-bold text-white shadow';
+          el.textContent = name;
+          new maps.CustomOverlay({ map: m, position: ll, content: el, yAnchor: 1.7, zIndex: 30 });
         }
 
         fit.current = () => m.setBounds(bounds, 40, 24, 24, 24);
@@ -167,10 +172,10 @@ export function RouteMap({ choices, selected, origin, destination }: Props) {
       el.className = [
         'flex h-6 w-6 items-center justify-center rounded-full border-2 border-white',
         'text-[11px] font-bold text-white shadow',
-        h.tight ? 'bg-red-500' : 'bg-amber-500',
+        h.tight ? 'bg-[#b93226]' : 'bg-[#a34a07]',
       ].join(' ');
       el.textContent = String(i + 1);
-      el.title = `${h.label} — ${h.advice}`;
+      el.title = `${h.label}. ${h.advice}`;
       return new maps.CustomOverlay({
         map: m,
         position: new maps.LatLng(h.y, h.x),
@@ -185,27 +190,27 @@ export function RouteMap({ choices, selected, origin, destination }: Props) {
 
   if (problem) {
     return (
-      <div className="rounded-2xl bg-neutral-100 px-4 py-5 text-[13px] leading-relaxed text-neutral-500 dark:bg-neutral-800">
-        <p className="font-medium text-neutral-700 dark:text-neutral-300">지도를 불러오지 못했습니다.</p>
+      <div className="rounded-2xl bg-tile px-4 py-5 text-[13px] leading-relaxed text-sub">
+        <p className="font-medium text-ink">지도를 불러오지 못했습니다.</p>
         {process.env.NODE_ENV === 'development' && (
           <>
-            <p className="mt-1.5 text-neutral-500">
+            <p className="mt-1.5 text-sub">
               카카오 developers → <span className="whitespace-nowrap">앱 설정 → 플랫폼 → Web</span> 에 아래 주소를
               등록해야 합니다.
             </p>
-            <code className="mt-2 block rounded-lg bg-neutral-200/70 px-2.5 py-1.5 font-mono text-[12px] text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
+            <code className="mt-2 block rounded-lg bg-tile px-2.5 py-1.5 font-mono text-[12px] text-ink">
               {origin_}
             </code>
           </>
         )}
-        <p className="mt-2 text-[12px] text-neutral-400">경로 비교와 안내 링크는 지도 없이도 그대로 됩니다.</p>
+        <p className="mt-2 text-[12px] text-sub">경로 비교와 안내 링크는 지도 없이도 그대로 됩니다.</p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-700">
-      <div ref={box} className="h-64 w-full md:h-[62vh]" />
+    <div className="map-tone overflow-hidden rounded-2xl bg-tile">
+      <div ref={box} className="h-72 w-full md:h-[62vh]" />
     </div>
   );
 }

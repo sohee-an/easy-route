@@ -44,7 +44,7 @@ export const TAGS: Record<AvoidTag, TagSpec> = {
   laneChange: {
     label: '차로 변경',
     types: [5, 6, 7, 8, 9, 10, 11, 12, 42, 43, 44, 45, 46, 47, 49, 82, 83],
-    hint: '분기·합류에서 차로를 옮겨야 하는 지점',
+    hint: '갈림길에서 옆으로 옮긴다',
     verifiable: true,
   },
   alley: { label: '좁은 길·골목', alley: true, hint: '양쪽 주차 차량, 마주 오는 차', verifiable: true },

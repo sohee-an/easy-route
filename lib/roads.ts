@@ -14,7 +14,7 @@ const road = (slug: string, from: string, to: string, fromQuery = from, toQuery 
   toQuery,
 });
 
-export const ROADS: Road[] = [
+export const METRO_ROADS: Road[] = [
   road('gangnam-pangyo', '강남역', '판교역'),
   road('gangnam-jamsil', '강남역', '잠실역'),
   road('hongdae-yeouido', '홍대입구역', '여의도역'),
@@ -27,6 +27,9 @@ export const ROADS: Road[] = [
   road('ilsan-hongdae', '정발산역', '홍대입구역'),
   road('incheon-songdo', '부평역', '송도 센트럴파크', '부평역', '송도센트럴파크'),
   road('gangnam-gapyeong', '강남역', '가평역'),
+];
+
+export const OTHER_ROADS: Road[] = [
   road('jamsil-chuncheon', '잠실역', '춘천역'),
   road('gangneung-station-gyeongpo', '강릉역', '경포해변', '강릉역', '경포해수욕장'),
   road('daejeon-sejong', '대전역', '정부세종청사'),
@@ -36,6 +39,8 @@ export const ROADS: Road[] = [
   road('gwangju-songjeong-chungjang', '광주송정역', '국립아시아문화전당'),
   road('jeju-airport-seongsan', '제주공항', '성산일출봉', '제주국제공항'),
 ];
+
+export const ROADS = [...METRO_ROADS, ...OTHER_ROADS];
 
 export const findRoad = (slug: string) => ROADS.find((r) => r.slug === slug);
 

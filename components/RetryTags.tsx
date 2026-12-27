@@ -16,8 +16,8 @@ export function RetryTags({ search, present }: { search: Search; present: AvoidT
 
   return (
     <section>
-      <h2 className="text-[15px] font-semibold">이 중에 걸리는 게 있나요?</h2>
-      <p className="mb-2.5 mt-0.5 text-[13px] text-neutral-500">누르면 그걸 피한 길로 다시 찾습니다.</p>
+      <h2 className="text-[17px] font-bold">이 중에 걸리는 게 있나요?</h2>
+      <p className="mb-2.5 mt-1 text-[14px] text-sub">누르면 그걸 피한 길로 다시 찾습니다.</p>
       <div className="flex flex-wrap gap-2">
         {shown.map((tag) => {
           const on = search.tags.includes(tag);
@@ -27,12 +27,12 @@ export function RetryTags({ search, present }: { search: Search; present: AvoidT
               type="button"
               onClick={() => router.push(withTagToggled(search, tag))}
               aria-pressed={on}
-              aria-label={`${TAGS[tag].label} — ${TAGS[tag].hint}`}
+              aria-label={`${TAGS[tag].label}, ${TAGS[tag].hint}`}
               className={[
-                'rounded-full border px-3 py-1.5 text-[13px] transition-colors',
+                'rounded-full border min-h-11 px-4 text-[14px] font-medium transition duration-200 active:scale-[0.98]',
                 on
-                  ? 'border-neutral-900 bg-neutral-900 font-medium text-white dark:border-white dark:bg-white dark:text-neutral-900'
-                  : 'border-neutral-200 text-neutral-600 hover:border-neutral-400 dark:border-neutral-700 dark:text-neutral-300',
+                  ? 'border-accent bg-accent text-on-accent'
+                  : 'border-line bg-paper hover:border-accent',
               ].join(' ')}
             >
               {on ? `${TAGS[tag].label} 해제` : `${TAGS[tag].label} 빼기`}

@@ -1,28 +1,102 @@
 @import "tailwindcss";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
+/* 색은 여기서만 정한다. 화면 코드에는 dark: 를 쓰지 않는다. 강조색은 도로 표지판 초록 하나. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans:
-    "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color-scheme: light;
+  --bg: #f7f8f4;
+  --paper: #ffffff;
+  --tile: #edf0e9;
+  --line: #dde2d8;
+  --ink: #1f2b25;
+  --sub: #5b675f;
+  --accent: #1d6b4a;
+  --accent-hover: #17573c;
+  --accent-soft: #e2efe7;
+  --on-accent: #ffffff;
+  --caution: #a34a07;
+  --caution-soft: #fbeedd;
+  --danger: #b93226;
+  --danger-soft: #fbe9e6;
+  --map-filter: none;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --bg: #1a211d;
+    --paper: #232b26;
+    --tile: #2d3731;
+    --line: #3b463f;
+    --ink: #eaf0eb;
+    --sub: #a9b6ad;
+    --accent: #86cfa9;
+    --accent-hover: #9bdcb9;
+    --accent-soft: #2a4537;
+    --on-accent: #12241b;
+    --caution: #f0b26b;
+    --caution-soft: #423321;
+    --danger: #f59a8d;
+    --danger-soft: #4a2c28;
+    /* 카카오맵은 다크 지도가 없다. 혼자 하얗게 튀지 않을 만큼만 낮춘다 */
+    --map-filter: brightness(0.78) saturate(0.85);
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-tile: var(--tile);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-caution: var(--caution);
+  --color-caution-soft: var(--caution-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans:
+    "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-sans);
   /* 한글은 자간이 좁으면 읽기 나쁘다 */
   word-break: keep-all;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 입력칸은 바깥 묶음의 테두리가 대신 바뀌므로, 화면 코드에서 끌 수 있게 base에 둔다 */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.map-tone {
+  filter: var(--map-filter);
+}
+
+/* 길을 따라 내려가며 주의할 곳이 차례로 나타난다 */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
 }

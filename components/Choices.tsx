@@ -22,7 +22,7 @@ export function Choices({ search, frontier }: { search: Search; frontier: Fronti
   return (
     <>
       {unmet && (
-        <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-[13px] leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <p className="mb-4 rounded-xl bg-caution-soft px-4 py-3 text-[13px] leading-relaxed text-caution">
           {unmetLabels}
           {object(unmetLabels)} 완전히 피하는 길은 없습니다. 가장 적게 만나는 길을 보여드립니다.
         </p>
@@ -42,7 +42,7 @@ export function Choices({ search, frontier }: { search: Search; frontier: Fronti
       {notice && <Toast message={notice} />}
 
       {frontier.choices.length === 1 && (
-        <p className="mt-4 text-[13px] leading-relaxed text-neutral-500">
+        <p className="mt-4 text-[13px] leading-relaxed text-sub">
           이 구간은 후보가 하나뿐입니다. 다른 길로 가도 더 순해지지 않습니다.
         </p>
       )}
@@ -59,7 +59,7 @@ function absenceNotice(absent: AvoidTag[]): string | null {
 
 export function Failure({ message }: { message: string }) {
   return (
-    <p className="rounded-xl bg-red-50 px-4 py-3 text-[13px] leading-relaxed text-red-900 dark:bg-red-950/40 dark:text-red-200">
+    <p className="rounded-xl bg-danger-soft px-4 py-3 text-[13px] leading-relaxed text-danger">
       경로를 찾지 못했습니다. 출발지나 도착지 주변에 차로 갈 수 있는 도로가 없을 수 있습니다.
       <br />
       <span className="opacity-70">{message}</span>

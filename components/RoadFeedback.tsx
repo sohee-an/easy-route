@@ -26,10 +26,10 @@ export function RoadFeedback({ road }: { road: string }) {
   }
 
   return (
-    <section className="rounded-2xl border border-neutral-200 p-5 md:flex md:items-center md:justify-between md:gap-6 dark:border-neutral-700">
+    <section className="rounded-2xl bg-paper p-5 md:flex md:items-center md:justify-between md:gap-6">
       <div>
-        <h2 className="text-[15px] font-semibold">이 길, 실제로 어땠어요?</h2>
-        <p className="mt-0.5 text-[13px] text-neutral-500" aria-live="polite">
+        <h2 className="text-[17px] font-bold">이 길, 실제로 어땠어요?</h2>
+        <p className="mt-1 text-[14px] text-sub" aria-live="polite">
           {state === 'done'
             ? '고맙습니다. 다음 사람에게 도움이 됩니다.'
             : state === 'failed'
@@ -45,7 +45,7 @@ export function RoadFeedback({ road }: { road: string }) {
               type="button"
               disabled={state === 'sending'}
               onClick={() => send(o.verdict)}
-              className="min-h-11 rounded-xl border border-neutral-200 text-[14px] font-medium transition-colors hover:border-neutral-400 disabled:opacity-40 dark:border-neutral-700"
+              className="min-h-11 rounded-xl bg-tile text-[15px] font-medium transition duration-200 hover:bg-line active:scale-[0.98] disabled:opacity-40"
             >
               {o.label}
             </button>

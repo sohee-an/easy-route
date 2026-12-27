@@ -7,8 +7,8 @@
  */
 export function Disclaimer({ compact }: { compact?: boolean } = {}) {
   return (
-    <section className="mt-10 border-t border-neutral-200 pt-5 text-[12px] leading-relaxed text-neutral-400 dark:border-neutral-800">
-      <p className="font-medium text-neutral-500">운전 중에는 조작하지 마세요. 출발 전에 확인하세요.</p>
+    <section className="mt-14 border-t border-line pt-5 text-[13px] leading-relaxed text-sub">
+      <p className="font-semibold text-ink">운전 중에는 조작하지 마세요. 출발 전에 확인하세요.</p>
       <ul className="mt-2 space-y-1">
         <li>
           난이도는 카카오 길찾기의 안내 지점 종류와 간격으로 계산한 <strong className="font-medium">추정치</strong>입니다.

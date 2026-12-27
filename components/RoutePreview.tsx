@@ -26,46 +26,46 @@ export function RoutePreview({
   ].join(' · ');
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-5">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[14px] font-semibold text-neutral-500">{choice.name}</span>
+        <span className="text-[14px] font-semibold text-sub">{choice.name}</span>
         {tagsSelected && choice.honored && (
-          <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[12px] font-semibold text-accent">
             맞춤형
           </span>
         )}
         {choice.gentlest && (
-          <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[12px] font-semibold text-accent">
             가장 순함
           </span>
         )}
       </div>
 
-      <div className="flex items-baseline gap-2">
-        <span className="text-[26px] font-semibold tabular-nums">{min(choice.duration)}</span>
-        <span className="text-[14px] text-neutral-500">
+      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <span className="text-[36px] font-bold leading-none tracking-tight tabular-nums">{min(choice.duration)}</span>
+        <span className="text-[15px] text-sub">
           {km(choice.distance)}
           {choice.toll > 0 && ` · 통행료 ${choice.toll.toLocaleString()}원`}
         </span>
         {choice.deltaDuration > 0 && (
-          <span className="text-[13px] text-neutral-400">가장 빠른 길보다 +{min(choice.deltaDuration)}</span>
+          <span className="text-[13px] text-sub">가장 빠른 길보다 +{min(choice.deltaDuration)}</span>
         )}
       </div>
 
       <div>
-        <h2 className="text-[15px] font-semibold">이 길에 이런 게 있습니다</h2>
+        <h2 className="text-[17px] font-bold">이 길에 이런 게 있습니다</h2>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {choice.reasons.length === 0 ? (
-            <span className="rounded-md bg-neutral-100 px-2 py-1 text-[12px] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+            <span className="rounded-lg bg-tile px-2.5 py-1.5 text-[13px] text-sub">
               {NO_REASON}
             </span>
           ) : (
             choice.reasons.map((r) => (
               <span
                 key={r.label}
-                className="rounded-md bg-neutral-100 px-2 py-1 text-[12px] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+                className="rounded-lg bg-tile px-2.5 py-1.5 text-[13px] text-sub"
               >
-                {r.label} <span className="font-semibold tabular-nums">{r.value}</span>
+                {r.label} <span className="font-semibold tabular-nums text-ink">{r.value}</span>
               </span>
             ))
           )}
@@ -73,34 +73,50 @@ export function RoutePreview({
       </div>
 
       {choice.hazards.length > 0 && (
-        <ol className="space-y-2.5 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-700">
+        <ol className="relative pt-1">
+          <li className="relative flex gap-3.5 pb-5">
+            <Rail />
+            <Dot />
+            <span className="text-[14px] font-medium text-sub">출발</span>
+          </li>
           {choice.hazards.map((h, i) => (
-            <li key={`${h.x},${h.y}`} className="flex gap-2.5 text-[13px]">
+            <li
+              key={`${h.x},${h.y}`}
+              className="rise relative flex gap-3.5 pb-5"
+              style={{ '--i': i } as React.CSSProperties}
+            >
+              <Rail />
               <span
                 className={[
-                  'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white',
-                  h.tight ? 'bg-red-500' : 'bg-amber-500',
+                  'relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-bg',
+                  h.tight ? 'bg-danger' : 'bg-caution',
                 ].join(' ')}
               >
                 {i + 1}
               </span>
-              <span className="min-w-0">
-                <span className="font-medium">{h.label}</span>
-                <span className="text-neutral-500"> · {atLabel(h.atMeters)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="text-[16px] font-semibold">{h.label}</span>
+                  <span className="shrink-0 text-[13px] tabular-nums text-sub">{atLabel(h.atMeters)}</span>
+                </span>
+                {h.advice && <span className="mt-0.5 block text-[14px] leading-relaxed text-sub">{h.advice}</span>}
                 {h.tight && (
-                  <span className="ml-1 text-red-600 dark:text-red-400">직전 안내에서 {h.gapMeters}m</span>
-                )}
-                {h.advice && (
-                  <span className="block text-[12px] leading-relaxed text-neutral-500">{h.advice}</span>
+                  <span className="mt-0.5 block text-[14px] font-medium text-danger">
+                    바로 앞 안내와 {h.gapMeters}m 간격
+                  </span>
                 )}
               </span>
             </li>
           ))}
+          <li className="relative flex gap-3.5">
+            <Dot />
+            <span className="text-[14px] font-medium text-sub">도착</span>
+          </li>
         </ol>
       )}
 
       {choice.unverified.length > 0 && (
-        <p className="text-[12px] leading-relaxed text-neutral-500">
+        <p className="text-[12px] leading-relaxed text-sub">
           {unverifiedLabels}
           {topic(unverifiedLabels)} 회피를 요청했지만, 카카오 응답으로는 실제로 피했는지 확인할 수 없습니다.
         </p>
@@ -109,7 +125,7 @@ export function RoutePreview({
       <div className="flex gap-2">
         <a
           href={choice.app}
-          className="flex-1 rounded-xl bg-neutral-900 py-3 text-center text-[15px] font-semibold text-white dark:bg-white dark:text-neutral-900"
+          className="flex-1 rounded-xl bg-accent py-3.5 text-center text-[16px] font-semibold text-on-accent transition duration-200 hover:bg-accent-hover active:scale-[0.98]"
         >
           카카오맵 앱으로 안내
         </a>
@@ -117,18 +133,27 @@ export function RoutePreview({
           href={choice.web}
           target="_blank"
           rel="noreferrer"
-          className="rounded-xl border border-neutral-200 px-4 py-3 text-center text-[15px] text-neutral-600 dark:border-neutral-700 dark:text-neutral-300"
+          className="rounded-xl bg-tile px-4 py-3.5 text-center text-[15px] font-medium transition duration-200 hover:bg-line active:scale-[0.98]"
         >
           웹으로 보기
         </a>
       </div>
       {choice.waypointCount > 0 && (
-        <p className="text-[11px] text-neutral-400">
-          이 길로 묶어두려고 경유지 {choice.waypointCount}곳을 심어 보냅니다.
+        <p className="text-[13px] text-sub">
+          카카오맵도 이 길로 안내하도록 경유지 {choice.waypointCount}곳을 함께 보냅니다.
         </p>
       )}
 
       <ShareButton title={shareTitle} summary={shareSummary} />
     </section>
   );
+}
+
+/** 다음 지점까지 이어지는 길 */
+function Rail() {
+  return <span aria-hidden className="absolute bottom-0 left-[10px] top-3 w-1 bg-line" />;
+}
+
+function Dot() {
+  return <span aria-hidden className="relative mx-1 mt-0.5 h-4 w-4 shrink-0 rounded-full border-4 border-accent bg-bg" />;
 }

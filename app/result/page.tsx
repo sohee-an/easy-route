@@ -58,7 +58,7 @@ export default async function ResultPage(props: PageProps<'/result'>) {
   if (!search) {
     return (
       <Shell>
-        <p className="text-[15px] text-neutral-600 dark:text-neutral-400">출발지와 도착지가 없습니다.</p>
+        <p className="text-[15px] text-sub">출발지와 도착지가 없습니다.</p>
         <Link href="/" className="mt-4 inline-block text-[15px] font-medium underline">
           다시 검색하기
         </Link>
@@ -71,11 +71,11 @@ export default async function ResultPage(props: PageProps<'/result'>) {
   return (
     <Shell>
       <header className="mb-5">
-        <Link href="/" className="text-[13px] text-neutral-500 hover:underline">
+        <Link href="/" className="text-[14px] text-sub hover:underline">
           ← 다시 검색
         </Link>
-        <h1 className="mt-2 text-[19px] font-semibold leading-snug md:text-[24px]">
-          {search.originName} <span className="text-neutral-400">→</span> {search.destinationName}
+        <h1 className="mt-2 text-[24px] font-bold leading-snug tracking-tight md:text-[32px]">
+          {search.originName} <span className="text-sub">→</span> {search.destinationName}
         </h1>
       </header>
 
@@ -89,5 +89,5 @@ export default async function ResultPage(props: PageProps<'/result'>) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto w-full max-w-md flex-1 px-5 py-8 md:max-w-5xl md:px-8">{children}</main>;
+  return <main className="mx-auto w-full max-w-md flex-1 px-5 pb-12 pt-2 md:max-w-5xl md:px-8">{children}</main>;
 }
