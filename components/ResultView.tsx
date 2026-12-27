@@ -5,6 +5,7 @@ import { Compare } from './Compare';
 import { RouteMap } from './RouteMap';
 import { RoutePreview } from './RoutePreview';
 import { RetryTags } from './RetryTags';
+import { TagResults } from './TagResults';
 import { returnHref, type Search } from '@/lib/query';
 import type { ChoiceView } from '@/lib/view';
 
@@ -39,6 +40,8 @@ export function ResultView({
       </div>
 
       <div className="mt-4 space-y-7 md:mt-0">
+        <TagResults results={choices[selected].tagResults} />
+
         <RoutePreview
           choice={choices[selected]}
           hazards={hazards}

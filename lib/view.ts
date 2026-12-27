@@ -3,6 +3,7 @@ import { hazardsOf, type Hazard } from './hazard';
 import { pathOf, type Path } from './path';
 import { MVP_TAGS, TAGS } from './prefs';
 import { reasonsOf, type Reason } from './reasons';
+import { tagResultsOf, type TagResult } from './tagResult';
 import type { Choice } from './frontier';
 import type { AvoidTag, Candidate, Coord } from './types';
 
@@ -25,6 +26,7 @@ export type ChoiceView = {
   unverified: string[];
   gentlest: boolean;
   hazards: Hazard[];
+  tagResults: TagResult[];
   /** 이 경로에 실제로 나타나는 조건들 — 피할 게 있어야 피하라고 권한다 */
   present: AvoidTag[];
   path: Path;
@@ -61,6 +63,8 @@ export function toView(
   origin: Coord,
   destination: Coord,
   gentlest: boolean,
+  plain: Candidate | undefined,
+  tags: AvoidTag[],
 ): ChoiceView {
   const c = choice.candidate;
   const links = linksFor(origin, destination, c);
@@ -79,6 +83,7 @@ export function toView(
     unverified: choice.unverified.map((t) => TAGS[t].label),
     gentlest,
     hazards: hazardsOf(c.score),
+    tagResults: tagResultsOf(c.score, plain?.score, tags),
     present: presentTags(c),
     path: pathOf(c),
     app: links.app,

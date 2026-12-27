@@ -23,7 +23,7 @@ export const TAGS: Record<AvoidTag, TagSpec> = {
     label: '고속도로',
     api: 'motorway',
     types: [7, 8, 9, 10, 11, 12, 49],
-    hint: '합류하면서 옆을 봐야 한다',
+    hint: '빠르게 달려야 한다',
     verifiable: true,
   },
   schoolzone: {
@@ -50,24 +50,45 @@ export const TAGS: Record<AvoidTag, TagSpec> = {
   alley: { label: '좁은 길·골목', alley: true, hint: '양쪽 주차 차량, 마주 오는 차', verifiable: true },
   leftTurn: {
     label: '좌회전',
-    types: [1, 5, 24, 25, 26, 27, 28, 82],
-    hint: '맞은편 차 사이로 판단해야 한다',
+    // 왼쪽으로 갈라지는 길(5, 82)은 차로 변경이 센다. 여기 넣으면 화면의 좌회전 횟수와 어긋난다
+    types: [1, 24, 25, 26, 27, 28],
+    hint: '맞은편 차를 보며 돈다',
     verifiable: true,
   },
   roundabout: {
     label: '회전교차로',
     types: [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81],
-    hint: '진입 타이밍과 진출 차로를 동시에 봐야 한다',
+    hint: '들어갈 때를 잡기 어렵다',
+    verifiable: true,
+  },
+  merge: {
+    label: '합류',
+    types: [10, 11, 12, 45, 46, 47, 49],
+    hint: '옆 차를 보며 끼어든다',
+    verifiable: true,
+  },
+  underpass: {
+    label: '지하차도·고가',
+    types: [14, 15],
+    hint: '들어갈 차로를 골라야 한다',
     verifiable: true,
   },
 };
 
 /**
- * 사용자에게 고르게 할 조건. 나머지는 정의만 두고 노출하지 않는다 —
- * 통행료는 난이도 축이 아니고, 좌회전은 차로 변경과 겹치고, 회전교차로는
- * 수도권에 거의 없고, 어린이보호구역은 검산이 안 된다.
+ * 사용자에게 고르게 할 조건. 어려워하는 게 사람마다 달라서 셀 수 있는 것은 다 연다.
+ * 통행료는 난이도가 아니고, 어린이보호구역은 피했는지 확인할 수 없어 뺀다.
  */
-export const MVP_TAGS: AvoidTag[] = ['laneChange', 'motorway', 'uturn', 'alley'];
+export const MVP_TAGS: AvoidTag[] = [
+  'merge',
+  'laneChange',
+  'motorway',
+  'leftTurn',
+  'uturn',
+  'alley',
+  'roundabout',
+  'underpass',
+];
 
 export const API_TAGS = (Object.keys(TAGS) as AvoidTag[]).filter((t) => TAGS[t].api);
 export const SCORE_TAGS = (Object.keys(TAGS) as AvoidTag[]).filter((t) => !TAGS[t].api);

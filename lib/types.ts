@@ -122,6 +122,8 @@ export type AvoidTag =
   | 'laneChange'
   | 'leftTurn'
   | 'roundabout'
+  | 'merge'
+  | 'underpass'
   | 'alley';
 
 /** 각 장치의 효과를 따로 재려고 끌 수 있게 뒀다 (scripts/ablate.ts). */

@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import { hazardsOf, towardOf } from './hazard';
 import { returnHref, parseSearch, type Search } from './query';
 import { ROADS } from './roads';
-import { scoreRoute } from './score';
+import { MVP_TAGS, TAGS } from './prefs';
+import { scoreRoute, weightOf } from './score';
+import { describe, tagResultsOf } from './tagResult';
 import type { Guide } from './types';
 
 /** 빌드할 때마다 돈다. 하나라도 깨지면 배포되지 않고 예전 버전이 남는다. */
@@ -83,4 +85,23 @@ test('돌아오는 길은 출발과 도착만 바뀌고 두 번이면 처음으�
 
 test('길 페이지 주소는 겹치지 않는다', () => {
   assert.equal(new Set(ROADS.map((r) => r.slug)).size, ROADS.length);
+});
+
+test('고를 수 있는 태그는 모두 피했는지 셀 수 있다', () => {
+  for (const t of MVP_TAGS) {
+    assert.ok(TAGS[t].verifiable, t);
+    for (const type of TAGS[t].types ?? []) assert.notEqual(weightOf(type), null, `${t} ${type}`);
+  }
+});
+
+test('고른 것이 줄었는지 있는 그대로 말한다', () => {
+  const score = (...types: number[]) =>
+    scoreRoute([{ distance: 0, duration: 0, roads: [], guides: types.map((t) => guide(t, '안내')) }]);
+  const say = (after: number[], before: number[]) =>
+    describe(tagResultsOf(score(...after), score(...before), ['leftTurn'])[0]);
+  assert.equal(say([], [1, 1]), '피했어요');
+  assert.equal(say([1], [1, 1, 1]), '3회 → 1회');
+  assert.equal(say([1, 1], [1, 1]), '2회');
+  assert.equal(say([1, 1], [1]), '1회 → 2회');
+  assert.equal(say([], []), '원래 없어요');
 });

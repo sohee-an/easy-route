@@ -26,6 +26,8 @@ function restKey(): string {
  * 실측에서 71초가 찍혔다. 끊고 그 후보만 버리는 편이 낫다.
  */
 const TIMEOUT_MS = 8000;
+/** 우회 후보는 여러 개를 덤으로 찾는 것이다. 하나가 늦다고 사람을 8초씩 세워두지 않는다. */
+const DETOUR_TIMEOUT_MS = 3500;
 
 async function kakaoFetch(url: string): Promise<unknown> {
   const res = await fetch(url, {
@@ -122,7 +124,7 @@ export async function getWaypointDirections(
     method: 'POST',
     headers: { Authorization: `KakaoAK ${restKey()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(DETOUR_TIMEOUT_MS),
   });
   const text = await res.text();
   if (!res.ok) throw new Error(`카카오 경유지 API ${res.status}: ${text.slice(0, 300)}`);

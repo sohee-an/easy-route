@@ -18,6 +18,8 @@ export type Choice = {
 
 export type Frontier = {
   baseline: Candidate;
+  /** 아무것도 안 골랐으면 받았을 길. 얼마나 줄었는지 견주는 기준이다. */
+  plain?: Candidate;
   /** 시간 순으로 정렬된 선택지. 뒤로 갈수록 오래 걸리고 순하다. */
   choices: Choice[];
   /**
@@ -224,12 +226,17 @@ export async function buildFrontier(
     if (clean.length) {
       const best = clean.reduce((a, b) => (b.score.total < a.score.total ? b : a));
       shown.push({ ...toChoice(best), candidate: { ...best, label: `${best.label} (조건 충족)` } });
-      shown.sort((a, b) => a.deltaDuration - b.deltaDuration);
+    } else {
+      // 다 못 지키면 가장 적게 만나는 길을 보여주기로 했다. 총점에서 밀려 빠졌으면 되살린다
+      const least = unique.reduce((a, b) => (countOf(b, tags) < countOf(a, tags) ? b : a));
+      if (shown.every((c) => countOf(c.candidate, tags) > countOf(least, tags))) shown.push(toChoice(least));
     }
+    shown.sort((a, b) => a.deltaDuration - b.deltaDuration);
   }
 
   return {
     baseline,
+    plain: basePlain,
     choices: shown,
     dominated: dropped,
     absent: absentTags(shown.map((c) => c.candidate), basePlain, tags),

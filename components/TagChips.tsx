@@ -22,7 +22,7 @@ export function TagChips({ selected, onToggle }: { selected: AvoidTag[]; onToggl
             onClick={() => onToggle(tag)}
             aria-pressed={on}
             className={[
-              'flex min-h-[72px] flex-col justify-center rounded-xl border px-3.5 py-2.5 text-left transition duration-200 active:scale-[0.98]',
+              'flex min-h-[62px] flex-col justify-center rounded-xl border px-3.5 py-2 text-left transition duration-200 active:scale-[0.98]',
               on ? 'border-accent bg-accent-soft' : 'border-line hover:border-accent',
             ].join(' ')}
           >
