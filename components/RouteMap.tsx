@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { Hazard } from '@/lib/hazard';
 import type { ChoiceView } from '@/lib/view';
 import type { Coord } from '@/lib/types';
 
@@ -63,11 +64,13 @@ const IDLE = '#8a978f';
 type Props = {
   choices: ChoiceView[];
   selected: number;
+  /** 목록에 지금 보이는 지점들. 번호가 목록과 같아야 한다 */
+  hazards: Hazard[];
   origin: Coord;
   destination: Coord;
 };
 
-export function RouteMap({ choices, selected, origin, destination }: Props) {
+export function RouteMap({ choices, selected, hazards, origin, destination }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const lines = useRef<KakaoPolyline[]>([]);
   const pins = useRef<KakaoOverlay[]>([]);
@@ -167,7 +170,7 @@ export function RouteMap({ choices, selected, origin, destination }: Props) {
     pins.current = [];
     if (!maps || !m) return;
 
-    pins.current = (choices[selected]?.hazards ?? []).map((h, i) => {
+    pins.current = hazards.map((h, i) => {
       const el = document.createElement('div');
       el.className = [
         'flex h-6 w-6 items-center justify-center rounded-full border-2 border-white',
@@ -175,7 +178,7 @@ export function RouteMap({ choices, selected, origin, destination }: Props) {
         h.tight ? 'bg-[#b93226]' : 'bg-[#a34a07]',
       ].join(' ');
       el.textContent = String(i + 1);
-      el.title = `${h.label}. ${h.advice}`;
+      el.title = [h.toward, h.label, h.advice].filter(Boolean).join('. ');
       return new maps.CustomOverlay({
         map: m,
         position: new maps.LatLng(h.y, h.x),
@@ -183,7 +186,7 @@ export function RouteMap({ choices, selected, origin, destination }: Props) {
         zIndex: 20,
       });
     });
-  }, [selected, choices, ready]);
+  }, [selected, hazards, ready]);
 
   const problem = appKey ? failed : '지도 키가 없습니다 (NEXT_PUBLIC_KAKAO_JS_KEY).';
   const origin_ = typeof window === 'undefined' ? '' : window.location.origin;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Compare } from './Compare';
 import { RouteMap } from './RouteMap';
 import { RoutePreview } from './RoutePreview';
@@ -22,6 +22,9 @@ export function ResultView({
   primary: number;
 }) {
   const [selected, setSelected] = useState(primary);
+  const [all, setAll] = useState(false);
+  const every = choices[selected].hazards;
+  const hazards = useMemo(() => (all ? every : every.filter((h) => h.main)), [all, every]);
 
   return (
     <div className="md:grid md:grid-cols-[minmax(0,1fr)_380px] md:items-start md:gap-8">
@@ -29,6 +32,7 @@ export function ResultView({
         <RouteMap
           choices={choices}
           selected={selected}
+          hazards={hazards}
           origin={search.origin}
           destination={search.destination}
         />
@@ -37,6 +41,9 @@ export function ResultView({
       <div className="mt-4 space-y-7 md:mt-0">
         <RoutePreview
           choice={choices[selected]}
+          hazards={hazards}
+          expanded={all}
+          onExpand={setAll}
           tagsSelected={search.tags.length > 0}
           shareTitle={`${search.originName} → ${search.destinationName}`}
           returnHref={returnHref(search)}

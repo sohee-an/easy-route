@@ -2,7 +2,7 @@
 
 import { ReturnLink } from './ReturnLink';
 import { ShareButton } from './ShareButton';
-import { atLabel } from '@/lib/hazard';
+import { atLabel, type Hazard } from '@/lib/hazard';
 import { NO_REASON } from '@/lib/reasons';
 import { topic } from '@/lib/korean';
 import type { ChoiceView } from '@/lib/view';
@@ -13,15 +13,25 @@ const min = (s: number) => `${Math.round(s / 60)}분`;
 /** 결과 화면의 주 콘텐츠 — 이 길에 뭐가 어디 있는지. */
 export function RoutePreview({
   choice,
+  hazards,
+  expanded,
+  onExpand,
   tagsSelected,
   shareTitle,
   returnHref,
 }: {
   choice: ChoiceView;
+  /** 지금 보여줄 지점. 전체는 choice.hazards */
+  hazards: Hazard[];
+  expanded: boolean;
+  onExpand: (all: boolean) => void;
   tagsSelected: boolean;
   shareTitle: string;
   returnHref: string;
 }) {
+  const total = choice.hazards.length;
+  const mainCount = choice.hazards.filter((h) => h.main).length;
+  const extra = total - mainCount;
   const unverifiedLabels = choice.unverified.join(', ');
   const shareSummary = [
     `${min(choice.duration)} · ${km(choice.distance)}`,
@@ -75,16 +85,24 @@ export function RoutePreview({
         </div>
       </div>
 
-      {choice.hazards.length > 0 && (
+      {extra > 0 && (
+        <p className="text-[14px] leading-relaxed text-sub">
+          {expanded
+            ? `조심할 곳 ${total}곳을 모두 보고 있습니다.`
+            : `조심할 곳이 모두 ${total}곳입니다. 그중 어려운 ${mainCount}곳을 먼저 보여드립니다.`}
+        </p>
+      )}
+
+      {hazards.length > 0 && (
         <ol className="relative pt-1">
           <li className="relative flex gap-3.5 pb-5">
             <Rail />
             <Dot />
             <span className="text-[14px] font-medium text-sub">출발</span>
           </li>
-          {choice.hazards.map((h, i) => (
+          {hazards.map((h, i) => (
             <li
-              key={`${h.x},${h.y}`}
+              key={`${h.atMeters},${h.label}`}
               className="rise relative flex gap-3.5 pb-5"
               style={{ '--i': i } as React.CSSProperties}
             >
@@ -102,10 +120,11 @@ export function RoutePreview({
                   <span className="text-[16px] font-semibold">{h.label}</span>
                   <span className="shrink-0 text-[13px] tabular-nums text-sub">{atLabel(h.atMeters)}</span>
                 </span>
+                {h.toward && <span className="mt-0.5 block text-[14px] font-medium leading-relaxed">{h.toward}</span>}
                 {h.advice && <span className="mt-0.5 block text-[14px] leading-relaxed text-sub">{h.advice}</span>}
                 {h.tight && (
                   <span className="mt-0.5 block text-[14px] font-medium text-danger">
-                    바로 앞 안내와 {h.gapMeters}m 간격
+                    {h.atMeters === h.gapMeters ? '출발하자마자 바로 나옵니다' : `바로 앞 안내와 ${h.gapMeters}m 간격`}
                   </span>
                 )}
               </span>
@@ -116,6 +135,17 @@ export function RoutePreview({
             <span className="text-[14px] font-medium text-sub">도착</span>
           </li>
         </ol>
+      )}
+
+      {extra > 0 && (
+        <button
+          type="button"
+          onClick={() => onExpand(!expanded)}
+          aria-expanded={expanded}
+          className="w-full rounded-xl border border-line py-3 text-[15px] font-medium transition duration-200 hover:border-accent active:scale-[0.98]"
+        >
+          {expanded ? '어려운 곳만 보기' : `나머지 ${extra}곳 더 보기`}
+        </button>
       )}
 
       {choice.unverified.length > 0 && (

@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm test && next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test lib/route.test.ts",
     "probe": "tsx scripts/probe.ts",
     "codes": "tsx scripts/codes.ts",
     "eval": "tsx scripts/eval.ts",
