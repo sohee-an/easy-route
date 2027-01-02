@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { hazardsOf, roomOf, towardOf } from './hazard';
 import { pickParking, type Parking } from './parking';
 import { returnHref, parseSearch, type Search } from './query';
-import { ROADS } from './roads';
+import { relatedRoads, ROADS } from './roads';
 import { MVP_TAGS, TAGS } from './prefs';
 import { scoreRoute, weightOf } from './score';
 import { describe, tagResultsOf } from './tagResult';
@@ -86,6 +86,16 @@ test('돌아오는 길은 출발과 도착만 바뀌고 두 번이면 처음으�
 
 test('길 페이지 주소는 겹치지 않는다', () => {
   assert.equal(new Set(ROADS.map((r) => r.slug)).size, ROADS.length);
+});
+
+test('모든 길은 다른 길 페이지에서 이어지고, 자기 자신은 안 나온다', () => {
+  const linked = new Set(ROADS.flatMap((r) => relatedRoads(r)));
+  assert.equal(linked.size, ROADS.length);
+  for (const r of ROADS) {
+    const related = relatedRoads(r);
+    assert.equal(new Set(related).size, 4);
+    assert.ok(!related.includes(r));
+  }
 });
 
 test('고를 수 있는 태그는 모두 피했는지 셀 수 있다', () => {

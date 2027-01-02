@@ -16,7 +16,7 @@ const body = JSON.stringify({
   host: new URL(base).host,
   key,
   keyLocation: `${base}/${key}.txt`,
-  urlList: [base, ...ROADS.map((r) => `${base}/road/${r.slug}`)],
+  urlList: [base, `${base}/practice`, `${base}/road`, ...ROADS.map((r) => `${base}/road/${r.slug}`)],
 });
 
 async function submit() {

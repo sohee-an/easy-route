@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Disclaimer } from '@/components/Disclaimer';
 import { JsonLd } from '@/components/JsonLd';
 import { RoadLinks } from '@/components/RoadLinks';
 import { SearchForm } from '@/components/SearchForm';
-import { METRO_ROADS, OTHER_ROADS } from '@/lib/roads';
+import { ROAD_GROUPS, ROADS } from '@/lib/roads';
 import { siteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -52,8 +53,15 @@ export default function Home() {
       <Points className="mt-12 md:hidden" />
 
       <div className="mt-14 space-y-10 md:mt-24 md:space-y-12">
-        <RoadLinks title="서울과 수도권" roads={METRO_ROADS} />
-        <RoadLinks title="다른 지역" roads={OTHER_ROADS} />
+        {ROAD_GROUPS.slice(0, 2).map((g) => (
+          <RoadLinks key={g.title} title={g.title} roads={g.roads} />
+        ))}
+        <Link
+          href="/road"
+          className="flex min-h-12 items-center justify-center rounded-xl bg-tile px-5 text-[16px] font-semibold transition duration-200 hover:bg-accent-soft active:scale-[0.98] sm:inline-flex"
+        >
+          전국 {ROADS.length}개 길 모두 보기
+        </Link>
       </div>
 
       <JsonLd data={{ '@type': 'WebSite', name: '쉬운 길', url: siteUrl(), inLanguage: 'ko' }} />

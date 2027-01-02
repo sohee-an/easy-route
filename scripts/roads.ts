@@ -1,4 +1,4 @@
-/** 길 페이지 20개가 엉뚱한 장소로 잡히지 않는지 눈으로 확인한다. */
+/** 길 페이지가 엉뚱한 장소로 잡히지 않는지 눈으로 확인한다. */
 import { buildFrontier } from '../lib/frontier';
 import { geocode } from '../lib/kakao';
 import { ROADS } from '../lib/roads';
